@@ -290,6 +290,92 @@
       font-variant-numeric: tabular-nums;
       font-family: var(--mono);
     }
+    .ledger-col-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+      gap: 10px 12px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+    .ledger-filter {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      position: relative;
+    }
+    .ledger-filter > span,
+    .ledger-filter > label {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .ledger-filter-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .ledger-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ledger-range-row > span {
+      flex: 0 0 40px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .ledger-range-row input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      font-size: 17px;
+      min-height: 44px;
+    }
+    .ledger-col-filters input[type="date"],
+    .ledger-col-filters input[type="number"] {
+      font-size: 17px;
+      min-height: 44px;
+    }
+    .ledger-col-filters { overflow: visible; }
+    .invoice-ledger td.mono { white-space: nowrap; }
+    .ledger-ms { position: relative; }
+    .ledger-ms-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; min-height: 44px;
+      padding: 10px 14px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-size: 17px; font-family: var(--font);
+      cursor: pointer; list-style: none;
+    }
+    .ledger-ms-btn::-webkit-details-marker { display: none; }
+    .ledger-ms-btn::after { content: '▾'; font-size: 12px; opacity: 0.7; margin-left: 8px; }
+    .ledger-ms[open] .ledger-ms-btn { border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus-ring); }
+    .ledger-ms-panel {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      z-index: 50;
+      max-height: 240px; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: var(--shadow);
+    }
+    .ledger-ms-opt {
+      display: flex; align-items: center; gap: 10px;
+      min-height: 44px; padding: 8px 12px;
+      font-size: 17px; color: var(--text); cursor: pointer;
+    }
+    .ledger-ms-opt:hover { background: var(--row-hover); }
+    .ledger-ms-opt input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--primary); }
+    .ledger-active-filters {
+      font-size: 16px;
+      color: var(--text);
+      margin: -8px 0 16px;
+      min-height: 1.2em;
+    }
+    .ledger-active-filters:empty { display: none; }
     .invoice-table-print {
       background: white;
       color: #000;
@@ -308,6 +394,9 @@
     }
     .invoice-table-print-banner .print-when {
       font-size: 13px; color: #000;
+    }
+    .invoice-table-print .print-filters {
+      font-size: 13px; color: #000; margin: -4px 0 10px;
     }
     .invoice-table-print table {
       width: 100%;
@@ -595,6 +684,11 @@
         padding: 10px 12px;
       }
       .page-header h2 { font-size: 26px; }
+      #invoice-ledger-toolbar.filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #invoice-ledger-toolbar .search-box { min-width: 0; width: 100%; }
       .totals { justify-content: stretch; }
       .totals-box { width: 100%; max-width: 100%; }
       .total-row { align-items: center; gap: 12px; }
@@ -913,12 +1007,15 @@
             <button class="btn btn-secondary" onclick="printInvoiceTable()">Print</button>
           </div>
         </div>
-        <div class="filters no-print">
+        <div class="filters no-print" id="invoice-ledger-toolbar">
           <div class="search-box">
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" id="search-invoice-table" placeholder="Filter by number, customer, location, or status..." oninput="renderInvoiceLedger()" />
+            <input type="text" id="search-invoice-table" placeholder="Filter by number, customer, location, or status..." oninput="onInvoiceLedgerSearch()" />
           </div>
+          <button type="button" class="btn btn-secondary" id="invoice-ledger-clear" onclick="clearInvoiceLedgerFilters()">Clear filters</button>
         </div>
+        <div class="ledger-col-filters no-print" id="invoice-ledger-col-filters"></div>
+        <div class="ledger-active-filters no-print" id="invoice-ledger-active"></div>
         <div class="card" style="padding:0;overflow:hidden">
           <div id="invoice-ledger-wrap" class="table-scroll"></div>
         </div>
@@ -2350,7 +2447,7 @@
       setSidebarOpen(false);
       if (page === 'dashboard') renderDashboard();
       if (page === 'invoices') renderInvoices();
-      if (page === 'invoicetable') renderInvoiceLedger();
+      if (page === 'invoicetable') { renderInvoiceLedgerFilterBar(); renderInvoiceLedger(); }
       if (page === 'estimates') renderEstimates();
       if (page === 'create') initCreateForm();
       if (page === 'clients') renderClients();
@@ -2810,6 +2907,9 @@
 
     // ---------- Invoice table (read-only ledger) ----------
     const INVOICE_STATUS_ORDER = { draft: 1, sent: 2, partial: 3, overdue: 4, paid: 5 };
+    const INVOICE_STATUS_LABELS = { draft: 'Draft', sent: 'Sent', partial: 'Partial', overdue: 'Overdue', paid: 'Paid', converted: 'Converted' };
+    const INVOICE_LEDGER_FILTERS_KEY = 'invoiceflow_invoice_table_filters';
+    const LEDGER_BLANK_VALUE = '__blank__';
     const invoiceLedgerState = { sortKey: 'date', sortDir: 'desc' };
 
     function dateSortValue(s) {
@@ -2894,18 +2994,267 @@
       }
       return 0;
     }
-    function filterInvoiceLedger(list, query) {
-      const q = (query || '').toLowerCase().trim();
-      if (!q) return list.slice();
-      return list.filter(inv => {
-        const st = getStatus(inv);
-        const site = invoiceSite(inv);
-        return (inv.number || '').toLowerCase().includes(q)
-          || (inv.clientName || '').toLowerCase().includes(q)
-          || site.toLowerCase().includes(q)
-          || st.toLowerCase().includes(q)
-          || (inv.notes || '').toLowerCase().includes(q);
+    function emptyInvoiceLedgerFilters() {
+      return {
+        numbers: [],
+        dateFrom: '',
+        dateTo: '',
+        dueFrom: '',
+        dueTo: '',
+        sites: [],
+        customers: [],
+        amountMin: '',
+        amountMax: '',
+        statuses: []
+      };
+    }
+    function asLedgerStringArray(v) {
+      if (Array.isArray(v)) return v.map(x => String(x)).filter(s => s !== '' && s !== 'all');
+      if (v == null || v === '' || v === 'all') return [];
+      return [String(v)];
+    }
+    function normalizeInvoiceLedgerFilters(raw) {
+      const e = emptyInvoiceLedgerFilters();
+      if (!raw || typeof raw !== 'object') return e;
+      e.numbers = asLedgerStringArray(raw.numbers);
+      e.dateFrom = raw.dateFrom ? String(raw.dateFrom) : '';
+      e.dateTo = raw.dateTo ? String(raw.dateTo) : '';
+      e.dueFrom = raw.dueFrom ? String(raw.dueFrom) : '';
+      e.dueTo = raw.dueTo ? String(raw.dueTo) : '';
+      e.sites = asLedgerStringArray(raw.sites);
+      e.customers = asLedgerStringArray(raw.customers);
+      e.amountMin = (raw.amountMin === 0 || raw.amountMin) ? String(raw.amountMin) : '';
+      e.amountMax = (raw.amountMax === 0 || raw.amountMax) ? String(raw.amountMax) : '';
+      e.statuses = asLedgerStringArray(raw.statuses);
+      return e;
+    }
+    function loadInvoiceLedgerFiltersFromStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(INVOICE_LEDGER_FILTERS_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') {
+          return { query: '', filters: emptyInvoiceLedgerFilters() };
+        }
+        return { query: String(raw.query || ''), filters: normalizeInvoiceLedgerFilters(raw) };
+      } catch (e) {
+        return { query: '', filters: emptyInvoiceLedgerFilters() };
+      }
+    }
+    function persistInvoiceLedgerFilters() {
+      try {
+        const payload = Object.assign({ query: invoiceLedgerState.query || '' }, getLedgerFilters());
+        localStorage.setItem(INVOICE_LEDGER_FILTERS_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+    function ensureInvoiceLedgerFilters() {
+      if (!invoiceLedgerState.filters) {
+        const stored = loadInvoiceLedgerFiltersFromStorage();
+        invoiceLedgerState.filters = stored.filters;
+        invoiceLedgerState.query = stored.query || '';
+      }
+      return invoiceLedgerState.filters;
+    }
+    function getLedgerFilters() {
+      return ensureInvoiceLedgerFilters();
+    }
+    function invoiceStatusLabel(st) {
+      if (INVOICE_STATUS_LABELS[st]) return INVOICE_STATUS_LABELS[st];
+      if (!st) return '';
+      return String(st).charAt(0).toUpperCase() + String(st).slice(1);
+    }
+    function dateInputValue(s) {
+      const v = dateSortValue(s);
+      if (v == null) return '';
+      return new Date(v).toISOString().slice(0, 10);
+    }
+    function dateFilterISO(s) {
+      return dateInputValue(s) || String(s || '');
+    }
+    function customerBrandToken(name) {
+      const s = String(name || '').trim();
+      const m = s.match(/^([A-Za-z0-9][A-Za-z0-9'’.&]*)\s*[-–—/:|(]/);
+      return m ? m[1] : '';
+    }
+    function customerBelongsToFamily(name, family) {
+      const n = String(name || '').trim();
+      const f = String(family || '').trim();
+      if (!n || !f) return false;
+      if (n.localeCompare(f, undefined, { sensitivity: 'base' }) === 0) return true;
+      const brand = customerBrandToken(n);
+      return !!(brand && brand.localeCompare(f, undefined, { sensitivity: 'base' }) === 0);
+    }
+    function invoiceCustomerNames(list) {
+      const set = new Set();
+      (list || []).forEach(inv => {
+        const n = (inv.clientName || '').trim();
+        if (n) set.add(n);
       });
+      return [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+    }
+    function ledgerCustomerOptions(list) {
+      const names = invoiceCustomerNames(list);
+      const brands = [];
+      const brandSeen = new Set();
+      names.forEach(n => {
+        const b = customerBrandToken(n);
+        if (!b) return;
+        const k = b.toLowerCase();
+        if (brandSeen.has(k)) return;
+        brandSeen.add(k);
+        brands.push(b);
+      });
+      const emitted = new Set();
+      const options = [];
+      names.forEach(name => {
+        let fam = customerBrandToken(name);
+        if (!fam) {
+          fam = brands.find(b => name.localeCompare(b, undefined, { sensitivity: 'base' }) === 0) || '';
+        }
+        if (fam && !emitted.has(fam.toLowerCase())) {
+          options.push({ value: 'family:' + fam, label: fam + ' (all sites)' });
+          emitted.add(fam.toLowerCase());
+        }
+        options.push({ value: name, label: name });
+      });
+      return options;
+    }
+    function ledgerNumberOptions(list) {
+      const nums = [...new Set((list || []).map(i => i.number).filter(Boolean))];
+      nums.sort((a, b) => compareInvoiceLedger({ number: a }, { number: b }, 'number', 'asc'));
+      return nums.map(n => ({ value: n, label: n }));
+    }
+    function ledgerSiteOptions(list) {
+      const set = new Set();
+      let hasBlank = false;
+      (list || []).forEach(inv => {
+        const s = invoiceSite(inv);
+        if (!s) hasBlank = true;
+        else set.add(s);
+      });
+      const names = [...set].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      const opts = names.map(s => ({ value: s, label: s }));
+      if (hasBlank) opts.push({ value: LEDGER_BLANK_VALUE, label: '(No location)' });
+      return opts;
+    }
+    function ledgerStatusOptions(list) {
+      const extras = new Set();
+      (list || []).forEach(inv => extras.add(getStatus(inv)));
+      const ordered = Object.keys(INVOICE_STATUS_ORDER);
+      const seen = new Set();
+      const opts = [];
+      ordered.forEach(st => {
+        seen.add(st);
+        opts.push({ value: st, label: invoiceStatusLabel(st) });
+      });
+      [...extras].filter(Boolean).sort().forEach(st => {
+        if (!seen.has(st)) opts.push({ value: st, label: invoiceStatusLabel(st) });
+      });
+      return opts;
+    }
+    function invoiceMatchesCategoryFilter(value, selected) {
+      if (!selected || !selected.length) return true;
+      const v = String(value || '');
+      return selected.some(sel => {
+        if (sel === LEDGER_BLANK_VALUE) return !v.trim();
+        return v.localeCompare(String(sel), undefined, { sensitivity: 'base' }) === 0;
+      });
+    }
+    function invoiceMatchesCustomerFilter(inv, selected) {
+      if (!selected || !selected.length) return true;
+      const name = ((inv && inv.clientName) || '').trim();
+      return selected.some(sel => {
+        if (!sel || sel === 'all') return true;
+        if (String(sel).slice(0, 7).toLowerCase() === 'family:') {
+          return customerBelongsToFamily(name, String(sel).slice(7));
+        }
+        if (sel === LEDGER_BLANK_VALUE) return !name;
+        return name.localeCompare(String(sel), undefined, { sensitivity: 'base' }) === 0;
+      });
+    }
+    function dateMatchesFilter(dateStr, fromStr, toStr) {
+      const from = dateSortValue(fromStr);
+      const to = dateSortValue(toStr);
+      if (from == null && to == null) return true;
+      const v = dateSortValue(dateStr);
+      if (v == null) return false;
+      if (from != null && to != null) return v >= from && v <= to;
+      if (from != null) return v === from;
+      return v === to;
+    }
+    function amountMatchesFilter(amount, minStr, maxStr) {
+      const min = (minStr === '' || minStr == null) ? null : Number(minStr);
+      const max = (maxStr === '' || maxStr == null) ? null : Number(maxStr);
+      const n = Number(amount);
+      if (min != null && !Number.isNaN(min) && n < min) return false;
+      if (max != null && !Number.isNaN(max) && n > max) return false;
+      return true;
+    }
+    function ledgerTextMatches(inv, query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) return true;
+      const st = getStatus(inv);
+      const site = invoiceSite(inv);
+      return (inv.number || '').toLowerCase().includes(q)
+        || (inv.clientName || '').toLowerCase().includes(q)
+        || site.toLowerCase().includes(q)
+        || st.toLowerCase().includes(q)
+        || (inv.notes || '').toLowerCase().includes(q);
+    }
+    function filterInvoiceLedger(list, query, filters) {
+      const f = filters ? normalizeInvoiceLedgerFilters(filters) : emptyInvoiceLedgerFilters();
+      return (list || []).filter(inv => {
+        if (!ledgerTextMatches(inv, query)) return false;
+        if (!invoiceMatchesCategoryFilter(inv.number, f.numbers)) return false;
+        if (!dateMatchesFilter(inv.date, f.dateFrom, f.dateTo)) return false;
+        if (!dateMatchesFilter(inv.dueDate, f.dueFrom, f.dueTo)) return false;
+        if (!invoiceMatchesCategoryFilter(invoiceSite(inv), f.sites)) return false;
+        if (!invoiceMatchesCustomerFilter(inv, f.customers)) return false;
+        if (!amountMatchesFilter(calcInvoiceTotal(inv), f.amountMin, f.amountMax)) return false;
+        if (!invoiceMatchesCategoryFilter(getStatus(inv), f.statuses)) return false;
+        return true;
+      });
+    }
+    function invoiceTableActiveFilterLabels(filters, query) {
+      const f = filters ? normalizeInvoiceLedgerFilters(filters) : emptyInvoiceLedgerFilters();
+      const labels = [];
+      const q = (query || '').trim();
+      if (q) labels.push('Text: ' + q);
+      if (f.numbers.length) labels.push('Number: ' + f.numbers.join(', '));
+      if (f.dateFrom || f.dateTo) {
+        if (f.dateFrom && f.dateTo && dateFilterISO(f.dateFrom) !== dateFilterISO(f.dateTo)) {
+          labels.push('Date: ' + dateFilterISO(f.dateFrom) + ' to ' + dateFilterISO(f.dateTo));
+        } else {
+          labels.push('Date: ' + dateFilterISO(f.dateFrom || f.dateTo));
+        }
+      }
+      if (f.dueFrom || f.dueTo) {
+        if (f.dueFrom && f.dueTo && dateFilterISO(f.dueFrom) !== dateFilterISO(f.dueTo)) {
+          labels.push('Due: ' + dateFilterISO(f.dueFrom) + ' to ' + dateFilterISO(f.dueTo));
+        } else {
+          labels.push('Due: ' + dateFilterISO(f.dueFrom || f.dueTo));
+        }
+      }
+      if (f.sites.length) {
+        const siteText = f.sites.map(s => s === LEDGER_BLANK_VALUE ? '(No location)' : s).join(', ');
+        labels.push('Location: ' + siteText);
+      }
+      if (f.customers.length) {
+        const custText = f.customers.map(s => {
+          if (String(s).slice(0, 7).toLowerCase() === 'family:') return String(s).slice(7);
+          return s;
+        }).join(', ');
+        labels.push('Customer: ' + custText);
+      }
+      if (f.amountMin !== '' || f.amountMax !== '') {
+        const minPart = f.amountMin !== '' ? (typeof money === 'function' ? money(f.amountMin) : f.amountMin) : '';
+        const maxPart = f.amountMax !== '' ? (typeof money === 'function' ? money(f.amountMax) : f.amountMax) : '';
+        if (f.amountMin !== '' && f.amountMax !== '') labels.push('Amount: ' + minPart + '–' + maxPart);
+        else if (f.amountMin !== '') labels.push('Amount: ≥ ' + minPart);
+        else labels.push('Amount: ≤ ' + maxPart);
+      }
+      if (f.statuses.length) {
+        labels.push('Status: ' + f.statuses.map(invoiceStatusLabel).join(', '));
+      }
+      return labels;
     }
     function sortInvoiceLedgerList(list, key, dir) {
       return list.slice().sort((a, b) => {
@@ -2914,10 +3263,164 @@
         return compareInvoiceLedger(a, b, 'number', 'asc');
       });
     }
+    function getInvoiceLedgerSearchQuery() {
+      const el = $('search-invoice-table');
+      if (el) return el.value;
+      return invoiceLedgerState.query || '';
+    }
     function getInvoiceLedgerRows() {
-      const q = $('search-invoice-table') ? $('search-invoice-table').value : '';
-      const filtered = filterInvoiceLedger(state.invoices || [], q);
+      ensureInvoiceLedgerFilters();
+      const q = getInvoiceLedgerSearchQuery();
+      const filtered = filterInvoiceLedger(state.invoices || [], q, invoiceLedgerState.filters);
       return sortInvoiceLedgerList(filtered, invoiceLedgerState.sortKey, invoiceLedgerState.sortDir);
+    }
+    function renderLedgerMultiSelect(key, allLabel, options, selected) {
+      const sel = selected || [];
+      const isAll = !sel.length;
+      let summary = allLabel;
+      if (!isAll) {
+        if (sel.length === 1) {
+          const opt = options.find(o => o.value === sel[0]);
+          summary = opt ? opt.label : sel[0];
+        } else {
+          summary = sel.length + ' selected';
+        }
+      }
+      return '<details class="ledger-ms" data-ledger-ms="' + key + '">' +
+        '<summary class="ledger-ms-btn">' + esc(summary) + '</summary>' +
+        '<div class="ledger-ms-panel">' +
+          '<label class="ledger-ms-opt"><input type="checkbox" data-ledger-all' + (isAll ? ' checked' : '') + '> ' + esc(allLabel) + '</label>' +
+          options.map(o => '<label class="ledger-ms-opt"><input type="checkbox" value="' + esc(o.value) + '"' +
+            (sel.indexOf(o.value) >= 0 ? ' checked' : '') + '> ' + esc(o.label) + '</label>').join('') +
+        '</div></details>';
+    }
+    function updateLedgerMultiSelectSummary(details) {
+      if (!details) return;
+      const btn = details.querySelector('.ledger-ms-btn');
+      const allBox = details.querySelector('input[data-ledger-all]');
+      const allLabel = allBox && allBox.parentNode ? allBox.parentNode.textContent.trim() : 'All';
+      const checked = [...details.querySelectorAll('input[type="checkbox"]:not([data-ledger-all]):checked')];
+      if (!btn) return;
+      if (!checked.length) btn.textContent = allLabel;
+      else if (checked.length === 1) {
+        const lab = checked[0].parentNode ? checked[0].parentNode.textContent.trim() : checked[0].value;
+        btn.textContent = lab;
+      } else {
+        btn.textContent = checked.length + ' selected';
+      }
+    }
+    function bindInvoiceLedgerFilters() {
+      const root = $('invoice-ledger-col-filters');
+      if (!root || root.dataset.bound) return;
+      root.dataset.bound = '1';
+      root.addEventListener('change', onInvoiceLedgerFilterChange);
+      root.addEventListener('input', onInvoiceLedgerFilterInput);
+      document.addEventListener('click', function (e) {
+        root.querySelectorAll('details.ledger-ms[open]').forEach(function (d) {
+          if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+      });
+    }
+    function onInvoiceLedgerSearch() {
+      ensureInvoiceLedgerFilters();
+      invoiceLedgerState.query = getInvoiceLedgerSearchQuery();
+      persistInvoiceLedgerFilters();
+      renderInvoiceLedger();
+    }
+    function onInvoiceLedgerFilterInput(ev) {
+      const t = ev.target;
+      if (!t) return;
+      if (t.type === 'number' || t.type === 'date') onInvoiceLedgerFilterChange(ev);
+    }
+    function onInvoiceLedgerFilterChange(ev) {
+      const t = ev.target;
+      if (!t) return;
+      ensureInvoiceLedgerFilters();
+      const f = invoiceLedgerState.filters;
+      const details = t.closest && t.closest('details.ledger-ms');
+      if (details) {
+        const key = details.getAttribute('data-ledger-ms');
+        if (t.getAttribute('data-ledger-all') != null) {
+          details.querySelectorAll('input[type="checkbox"]:not([data-ledger-all])').forEach(function (cb) {
+            cb.checked = false;
+          });
+          t.checked = true;
+          if (key === 'numbers') f.numbers = [];
+          if (key === 'sites') f.sites = [];
+          if (key === 'customers') f.customers = [];
+          if (key === 'statuses') f.statuses = [];
+        } else {
+          const allBox = details.querySelector('input[data-ledger-all]');
+          const values = [...details.querySelectorAll('input[type="checkbox"]:not([data-ledger-all]):checked')].map(cb => cb.value);
+          if (allBox) allBox.checked = values.length === 0;
+          if (key === 'numbers') f.numbers = values;
+          if (key === 'sites') f.sites = values;
+          if (key === 'customers') f.customers = values;
+          if (key === 'statuses') f.statuses = values;
+        }
+        updateLedgerMultiSelectSummary(details);
+      } else {
+        const id = t.id || '';
+        if (id === 'ledger-filter-date-from') f.dateFrom = t.value || '';
+        if (id === 'ledger-filter-date-to') f.dateTo = t.value || '';
+        if (id === 'ledger-filter-due-from') f.dueFrom = t.value || '';
+        if (id === 'ledger-filter-due-to') f.dueTo = t.value || '';
+        if (id === 'ledger-filter-amount-min') f.amountMin = t.value || '';
+        if (id === 'ledger-filter-amount-max') f.amountMax = t.value || '';
+      }
+      persistInvoiceLedgerFilters();
+      renderInvoiceLedger();
+    }
+    function clearInvoiceLedgerFilters() {
+      invoiceLedgerState.filters = emptyInvoiceLedgerFilters();
+      invoiceLedgerState.query = '';
+      const search = $('search-invoice-table');
+      if (search) search.value = '';
+      persistInvoiceLedgerFilters();
+      renderInvoiceLedgerFilterBar();
+      renderInvoiceLedger();
+    }
+    function renderInvoiceLedgerFilterBar() {
+      const root = $('invoice-ledger-col-filters');
+      if (!root) return;
+      ensureInvoiceLedgerFilters();
+      const f = invoiceLedgerState.filters;
+      const list = state.invoices || [];
+      const search = $('search-invoice-table');
+      if (search && invoiceLedgerState.query != null) search.value = invoiceLedgerState.query;
+      root.innerHTML =
+        '<div class="ledger-filter"><span>Number</span>' +
+          renderLedgerMultiSelect('numbers', 'All numbers', ledgerNumberOptions(list), f.numbers) +
+        '</div>' +
+        '<div class="ledger-filter"><span>Date</span><div class="ledger-filter-pair">' +
+          '<label class="ledger-range-row"><span>From</span><input type="date" id="ledger-filter-date-from" aria-label="Invoice date from or exact" title="From, or exact date if To is empty" value="' + esc(dateInputValue(f.dateFrom)) + '" /></label>' +
+          '<label class="ledger-range-row"><span>To</span><input type="date" id="ledger-filter-date-to" aria-label="Invoice date to" title="To" value="' + esc(dateInputValue(f.dateTo)) + '" /></label>' +
+        '</div></div>' +
+        '<div class="ledger-filter"><span>Due</span><div class="ledger-filter-pair">' +
+          '<label class="ledger-range-row"><span>From</span><input type="date" id="ledger-filter-due-from" aria-label="Due date from or exact" title="From, or exact date if To is empty" value="' + esc(dateInputValue(f.dueFrom)) + '" /></label>' +
+          '<label class="ledger-range-row"><span>To</span><input type="date" id="ledger-filter-due-to" aria-label="Due date to" title="To" value="' + esc(dateInputValue(f.dueTo)) + '" /></label>' +
+        '</div></div>' +
+        '<div class="ledger-filter"><span>Location</span>' +
+          renderLedgerMultiSelect('sites', 'All locations', ledgerSiteOptions(list), f.sites) +
+        '</div>' +
+        '<div class="ledger-filter"><span>Customer</span>' +
+          renderLedgerMultiSelect('customers', 'All customers', ledgerCustomerOptions(list), f.customers) +
+        '</div>' +
+        '<div class="ledger-filter"><span>Amount</span><div class="ledger-filter-pair">' +
+          '<label class="ledger-range-row"><span>Min</span><input type="number" id="ledger-filter-amount-min" inputmode="decimal" step="0.01" min="0" placeholder="Min" aria-label="Amount min" value="' + esc(f.amountMin) + '" /></label>' +
+          '<label class="ledger-range-row"><span>Max</span><input type="number" id="ledger-filter-amount-max" inputmode="decimal" step="0.01" min="0" placeholder="Max" aria-label="Amount max" value="' + esc(f.amountMax) + '" /></label>' +
+        '</div></div>' +
+        '<div class="ledger-filter"><span>Status</span>' +
+          renderLedgerMultiSelect('statuses', 'All statuses', ledgerStatusOptions(list), f.statuses) +
+        '</div>';
+      bindInvoiceLedgerFilters();
+    }
+    function renderInvoiceLedgerActiveLabels() {
+      const el = $('invoice-ledger-active');
+      if (!el) return;
+      ensureInvoiceLedgerFilters();
+      const labels = invoiceTableActiveFilterLabels(invoiceLedgerState.filters, getInvoiceLedgerSearchQuery());
+      el.textContent = labels.length ? labels.join(' · ') : '';
     }
     function sortInvoiceLedger(key) {
       if (invoiceLedgerState.sortKey === key) {
@@ -2944,12 +3447,28 @@
     function renderInvoiceLedger() {
       const wrap = $('invoice-ledger-wrap');
       if (!wrap) return;
-      const list = getInvoiceLedgerRows();
-      if (!list.length) {
-        wrap.innerHTML = '<div class="empty"><h3>No invoices found</h3><p>Create an invoice, or clear the filter</p></div>';
-        return;
+      ensureInvoiceLedgerFilters();
+      const search = $('search-invoice-table');
+      if (search && document.activeElement !== search && invoiceLedgerState.query != null && !search.value && invoiceLedgerState.query) {
+        search.value = invoiceLedgerState.query;
       }
+      renderInvoiceLedgerActiveLabels();
+      const list = getInvoiceLedgerRows();
       const total = list.reduce((s, inv) => s + calcInvoiceTotal(inv), 0);
+      const body = list.length
+        ? list.map(inv => {
+            const site = invoiceSite(inv);
+            return '<tr>' +
+              '<td class="mono">' + esc(inv.number || '—') + '</td>' +
+              '<td class="mono">' + esc(formatDate(inv.date) || '—') + '</td>' +
+              '<td class="mono">' + esc(formatDate(inv.dueDate) || '—') + '</td>' +
+              '<td class="site-cell" title="' + esc(site) + '">' + esc(site || '—') + '</td>' +
+              '<td>' + esc(inv.clientName || '—') + '</td>' +
+              '<td class="mono num">' + money(calcInvoiceTotal(inv)) + '</td>' +
+              '<td>' + statusBadgeHTML(inv) + '</td>' +
+            '</tr>';
+          }).join('')
+        : '<tr><td colspan="7"><div class="empty"><h3>No invoices found</h3><p>Create an invoice, or clear the filter</p></div></td></tr>';
       wrap.innerHTML =
         '<table class="invoice-table invoice-ledger">' +
           '<thead><tr>' +
@@ -2961,27 +3480,14 @@
             ledgerTh('amount', 'Amount', 'num') +
             ledgerTh('status', 'Status') +
           '</tr></thead>' +
-          '<tbody>' +
-            list.map(inv => {
-              const site = invoiceSite(inv);
-              return '<tr>' +
-                '<td class="mono">' + esc(inv.number || '—') + '</td>' +
-                '<td class="mono">' + esc(formatDate(inv.date) || '—') + '</td>' +
-                '<td class="mono">' + esc(formatDate(inv.dueDate) || '—') + '</td>' +
-                '<td class="site-cell" title="' + esc(site) + '">' + esc(site || '—') + '</td>' +
-                '<td>' + esc(inv.clientName || '—') + '</td>' +
-                '<td class="mono num">' + money(calcInvoiceTotal(inv)) + '</td>' +
-                '<td>' + statusBadgeHTML(inv) + '</td>' +
-              '</tr>';
-            }).join('') +
-          '</tbody>' +
+          '<tbody>' + body + '</tbody>' +
         '</table>' +
         '<div class="table-summary">' +
           '<span>' + list.length + ' invoice' + (list.length === 1 ? '' : 's') + '</span>' +
           '<span>Visible total <strong>' + money(total) + '</strong></span>' +
         '</div>';
     }
-    function buildInvoiceTablePrintHTML(list, stamp) {
+    function buildInvoiceTablePrintHTML(list, stamp, filterLabels) {
       const total = list.reduce((s, inv) => s + calcInvoiceTotal(inv), 0);
       const rows = list.map(inv => {
         const site = invoiceSite(inv);
@@ -2992,14 +3498,17 @@
           '<td>' + esc(site || '—') + '</td>' +
           '<td>' + esc(inv.clientName || '—') + '</td>' +
           '<td class="num">' + money(calcInvoiceTotal(inv)) + '</td>' +
-          '<td>' + esc(getStatus(inv)) + '</td>' +
+          '<td>' + esc(invoiceStatusLabel(getStatus(inv))) + '</td>' +
         '</tr>';
       }).join('');
+      const labels = Array.isArray(filterLabels) ? filterLabels.filter(Boolean) : [];
+      const filterLine = labels.length ? labels.join(' · ') : 'All invoices';
       return '<div class="invoice-table-print">' +
         '<div class="invoice-table-print-banner">' +
           '<h1>Invoice Table</h1>' +
           '<div class="print-when">printed ' + esc(stamp) + '</div>' +
         '</div>' +
+        '<div class="print-filters">' + esc(filterLine) + '</div>' +
         '<table>' +
           '<thead><tr>' +
             '<th>Number</th><th>Date</th><th>Due</th><th>Location</th>' +
@@ -3023,7 +3532,9 @@
       const list = getInvoiceLedgerRows();
       const stamp = formatPrintDateTime(new Date());
       const printEl = $('print-area');
-      printEl.innerHTML = buildInvoiceTablePrintHTML(list, stamp);
+      const q = getInvoiceLedgerSearchQuery();
+      const labels = invoiceTableActiveFilterLabels(getLedgerFilters(), q);
+      printEl.innerHTML = buildInvoiceTablePrintHTML(list, stamp, labels);
       printEl.classList.remove('hidden');
       document.body.classList.add('printing-invoice-table');
       let pageStyle = $('invoice-table-print-page-style');
@@ -4123,6 +4634,7 @@
         else if (_currentPage === 'create') { /* keep the open invoice form */ }
         else if (_currentPage === 'clients') renderClients();
         else if (_currentPage === 'lineitems') renderLineItemTypes();
+        else if (_currentPage === 'invoicetable') { renderInvoiceLedgerFilterBar(); renderInvoiceLedger(); }
         else if (_currentPage === 'settings') { loadSettingsForm(); updateSyncStatusUI(); }
         return;
       }

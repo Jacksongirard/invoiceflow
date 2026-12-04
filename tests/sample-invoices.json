@@ -22,7 +22,11 @@
     { "id": "c2", "name": "Cedar Park Pharmacy", "email": "cedar@example.com", "phone": "512-555-0101", "address": "200 E Bell Blvd, Cedar Park, TX" },
     { "id": "c3", "name": "Austin Specialty", "email": "austin@example.com", "phone": "512-555-0102", "address": "4100 N Lamar, Austin, TX" },
     { "id": "c4", "name": "Temple Medical", "email": "temple@example.com", "phone": "254-555-0103", "address": "50 S 1st St, Temple, TX" },
-    { "id": "c5", "name": "Burnet Clinic", "email": "burnet@example.com", "phone": "512-555-0104", "address": "12 Main St, Burnet, TX" }
+    { "id": "c5", "name": "Burnet Clinic", "email": "burnet@example.com", "phone": "512-555-0104", "address": "12 Main St, Burnet, TX" },
+    { "id": "c6", "name": "PharMerica", "email": "pharmerica@example.com", "phone": "512-555-0200", "address": "500 N 2nd St, Lampasas, TX" },
+    { "id": "c7", "name": "PharMerica - Lampasas", "email": "lampasas.pm@example.com", "phone": "512-555-0201", "address": "500 N 2nd St, Lampasas, TX" },
+    { "id": "c8", "name": "PharMerica - Cedar Park", "email": "cedar.pm@example.com", "phone": "512-555-0202", "address": "1100 E Whitestone, Cedar Park, TX" },
+    { "id": "c9", "name": "PharMerica - Round Rock", "email": "roundrock.pm@example.com", "phone": "512-555-0203", "address": "1200 N Mays St, Round Rock, TX" }
   ],
   "invoices": [
     {
@@ -60,8 +64,50 @@
       "clientName": "Lampasas Rx", "clientAddress": "100 E 3rd St, Lampasas, TX",
       "items": [{ "id": "l6", "type": "travel", "desc": "Travel time", "qty": 3, "rate": 50, "taxable": true }, { "id": "l6b", "type": "labor", "desc": "PM visit", "qty": 5, "rate": 75, "taxable": true }],
       "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i7", "number": "INV-011", "status": "sent", "date": "2026-11-20", "dueDate": "2026-12-04",
+      "clientName": "PharMerica - Lampasas", "clientAddress": "500 N 2nd St, Lampasas, TX",
+      "items": [{ "id": "l7", "type": "labor", "desc": "Robot PM", "qty": 4, "rate": 75, "taxable": true }, { "id": "l7b", "type": "mileage", "desc": "Mileage", "qty": 50, "rate": 2, "taxable": false }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": "PharMerica Lampasas site"
+    },
+    {
+      "id": "i8", "number": "INV-012", "status": "sent", "date": "2026-11-22", "dueDate": "2026-12-20",
+      "clientName": "PharMerica - Cedar Park", "clientAddress": "1100 E Whitestone, Cedar Park, TX",
+      "items": [{ "id": "l8", "type": "labor", "desc": "Cabinet repair", "qty": 8, "rate": 100, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i9", "number": "INV-013", "status": "sent", "date": "2026-11-28", "dueDate": "2026-12-04",
+      "clientName": "PharMerica - Round Rock", "clientAddress": "1200 N Mays St, Round Rock, TX",
+      "items": [{ "id": "l9", "type": "labor", "desc": "Install", "qty": 2, "rate": 100, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i10", "number": "INV-014", "status": "paid", "date": "2026-10-01", "dueDate": "2026-12-04",
+      "clientName": "PharMerica - Lampasas", "clientAddress": "500 N 2nd St, Lampasas, TX",
+      "items": [{ "id": "l10", "type": "labor", "desc": "Call", "qty": 1, "rate": 100, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 100, "paidAt": "26-10-15", "notes": ""
+    },
+    {
+      "id": "i11", "number": "INV-015", "status": "sent", "date": "2026-11-30", "dueDate": "2026-12-04",
+      "clientName": "Temple Medical", "clientAddress": "50 S 1st St, Temple, TX",
+      "items": [{ "id": "l11", "type": "labor", "desc": "Visit", "qty": 1, "rate": 50, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i12", "number": "INV-016", "status": "sent", "date": "2025-12-01", "dueDate": "2026-01-15",
+      "clientName": "PharMerica - Cedar Park", "clientAddress": "1100 E Whitestone, Cedar Park, TX",
+      "items": [{ "id": "l12", "type": "labor", "desc": "Past due service", "qty": 5, "rate": 50, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i13", "number": "INV-017", "status": "sent", "date": "2026-11-10", "dueDate": "2026-11-15",
+      "clientName": "PharMerica", "clientAddress": "500 N 2nd St, Lampasas, TX",
+      "items": [{ "id": "l13", "type": "labor", "desc": "HQ billing", "qty": 7, "rate": 25, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
     }
   ],
   "timeEntries": [],
-  "nextInvNum": 11
+  "nextInvNum": 18
 }
