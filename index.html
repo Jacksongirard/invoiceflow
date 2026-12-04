@@ -175,6 +175,86 @@
     .invoice-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
     .invoice-table tr:hover td { background: rgba(255,255,255,0.02); }
     .invoice-table .mono { font-family: var(--mono); font-size: 13px; }
+    .invoice-ledger .th-sort { padding: 0; }
+    .th-sort-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; padding: 12px 16px;
+      min-height: 44px; width: 100%;
+      color: inherit; font: inherit; text-transform: inherit;
+      letter-spacing: inherit; font-weight: inherit;
+      cursor: pointer; font-family: var(--font);
+    }
+    .th-sort-btn:hover { color: var(--text); }
+    .th-sort.is-sorted .th-sort-btn { color: var(--primary); }
+    .sort-ind { font-size: 10px; opacity: 0.4; line-height: 1; }
+    .th-sort.is-sorted .sort-ind { opacity: 1; }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .invoice-ledger { min-width: 760px; }
+    .invoice-ledger th.num, .invoice-ledger td.num { text-align: right; }
+    .invoice-ledger th.num .th-sort-btn { justify-content: flex-end; width: 100%; }
+    .site-cell {
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .table-summary {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .table-summary strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      font-family: var(--mono);
+    }
+    .invoice-table-print {
+      background: white;
+      color: #000;
+      font-family: var(--font);
+    }
+    .invoice-table-print-banner {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 16px; flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #000;
+    }
+    .invoice-table-print-banner h1 {
+      font-size: 18px; font-weight: 700; color: #000; margin: 0;
+    }
+    .invoice-table-print-banner .print-when {
+      font-size: 11px; color: #000;
+    }
+    .invoice-table-print table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      color: #000;
+    }
+    .invoice-table-print th {
+      text-align: left; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 6px 8px; color: #000;
+      border-bottom: 2px solid #000;
+      background: #fff;
+    }
+    .invoice-table-print td {
+      padding: 5px 8px; border-bottom: 1px solid #ccc; color: #000;
+      vertical-align: top;
+    }
+    .invoice-table-print th.num, .invoice-table-print td.num { text-align: right; }
+    .invoice-table-print tfoot td {
+      border-bottom: none; border-top: 2px solid #000;
+      font-weight: 700; padding-top: 8px;
+    }
     .badge {
       display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px;
       font-size: 12px; font-weight: 600; text-transform: capitalize;
@@ -333,6 +413,7 @@
       .form-grid, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
       .stats { grid-template-columns: 1fr 1fr; }
       .mobile-menu-btn { display: flex; }
+      #search-invoice-table { font-size: 16px; }
     }
     
     /* Hide number input spinners */
@@ -361,6 +442,28 @@
         padding: 0.55in 0.65in 0.6in; margin: 0;
       }
       .no-print { display: none !important; }
+      /* Invoice table: landscape Letter, repeating header, black on white. */
+      body.printing-invoice-table #print-area {
+        padding: 0.45in 0.5in 0.4in;
+        color: #000;
+        background: white;
+      }
+      body.printing-invoice-table .invoice-table-print,
+      body.printing-invoice-table .invoice-table-print * {
+        color: #000 !important;
+        background: white !important;
+        box-shadow: none !important;
+      }
+      body.printing-invoice-table .invoice-table-print thead {
+        display: table-header-group;
+      }
+      body.printing-invoice-table .invoice-table-print tfoot {
+        display: table-row-group;
+      }
+      body.printing-invoice-table .invoice-table-print tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -377,9 +480,13 @@
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         Dashboard
       </button>
-<button class="nav-btn" data-page="invoices">
+      <button class="nav-btn" data-page="invoices">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         Invoices
+      </button>
+      <button class="nav-btn" data-page="invoicetable">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a1 1 0 011-1h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9h18M3 15h18M9 5v14"/></svg>
+        Invoice Table
       </button>
       <button class="nav-btn" data-page="create">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -442,7 +549,10 @@
             <h2>Invoices</h2>
             <p>Manage and track all your invoices</p>
           </div>
-          <button class="btn btn-primary" onclick="startNewInvoice()">New Invoice</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="navigate('invoicetable')">Table view</button>
+            <button class="btn btn-primary" onclick="startNewInvoice()">New Invoice</button>
+          </div>
         </div>
         <div class="filters">
           <div class="search-box">
@@ -461,6 +571,28 @@
         </div>
         <div class="card" style="padding:0;overflow:hidden">
           <div id="invoices-list"></div>
+        </div>
+      </div>
+
+      <!-- ==================== INVOICE TABLE (read-only) ==================== -->
+      <div id="page-invoicetable" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2>Invoice Table</h2>
+            <p>Sort, filter, and print every invoice</p>
+          </div>
+          <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-secondary" onclick="printInvoiceTable()">Print</button>
+          </div>
+        </div>
+        <div class="filters no-print">
+          <div class="search-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="search-invoice-table" placeholder="Filter by number, customer, location, or status..." oninput="renderInvoiceLedger()" />
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div id="invoice-ledger-wrap" class="table-scroll"></div>
         </div>
       </div>
 
@@ -1658,6 +1790,7 @@
       $('sidebar').classList.remove('open');
       if (page === 'dashboard') renderDashboard();
       if (page === 'invoices') renderInvoices();
+      if (page === 'invoicetable') renderInvoiceLedger();
       if (page === 'create') initCreateForm();
       if (page === 'clients') renderClients();
       if (page === 'lineitems') renderLineItemTypes();
@@ -2034,6 +2167,250 @@
       if (st !== 'all') list = list.filter(i => getStatus(i) === st);
       list.sort((a,b) => (b.date||'').localeCompare(a.date||''));
       $('invoices-list').innerHTML = renderInvoiceTable(list);
+    }
+
+    // ---------- Invoice table (read-only ledger) ----------
+    const INVOICE_STATUS_ORDER = { draft: 1, sent: 2, partial: 3, overdue: 4, paid: 5 };
+    const invoiceLedgerState = { sortKey: 'date', sortDir: 'desc' };
+
+    function dateSortValue(s) {
+      if (!s) return null;
+      const str = String(s).trim();
+      let m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      m = str.match(/^(\d{2})-(\d{2})-(\d{2})$/);
+      if (m) {
+        const yy = Number(m[1]);
+        const year = yy >= 70 ? 1900 + yy : 2000 + yy;
+        return Date.UTC(year, Number(m[2]) - 1, Number(m[3]));
+      }
+      const t = Date.parse(str);
+      return Number.isNaN(t) ? null : t;
+    }
+    function invoiceNumberSortParts(num) {
+      const s = String(num || '');
+      const m = s.match(/(\d+)(?!.*\d)/);
+      return {
+        prefix: (m ? s.slice(0, m.index) : s).toLowerCase(),
+        n: m ? parseInt(m[1], 10) : null
+      };
+    }
+    function invoiceSite(inv) {
+      const name = inv && inv.clientName;
+      const client = name ? (state.clients || []).find(c => c.name === name) : null;
+      if (client && client.address && String(client.address).trim()) {
+        return String(client.address).trim().replace(/\s*\n+\s*/g, ', ');
+      }
+      const raw = String((inv && inv.clientAddress) || '').trim();
+      if (!raw) return '';
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const siteLines = lines.filter(l => l.indexOf('@') === -1 && !/^[+\d().\s-]{7,}$/.test(l));
+      return siteLines.join(', ');
+    }
+    function compareNullableNum(av, bv, sign) {
+      const aU = av == null || (typeof av === 'number' && Number.isNaN(av));
+      const bU = bv == null || (typeof bv === 'number' && Number.isNaN(bv));
+      if (aU && bU) return 0;
+      if (aU) return 1;
+      if (bU) return -1;
+      if (av < bv) return -1 * sign;
+      if (av > bv) return 1 * sign;
+      return 0;
+    }
+    function compareInvoiceLedger(a, b, key, dir) {
+      const sign = dir === 'desc' ? -1 : 1;
+      if (key === 'date') return compareNullableNum(dateSortValue(a.date), dateSortValue(b.date), sign);
+      if (key === 'dueDate') return compareNullableNum(dateSortValue(a.dueDate), dateSortValue(b.dueDate), sign);
+      if (key === 'amount') return compareNullableNum(calcInvoiceTotal(a), calcInvoiceTotal(b), sign);
+      if (key === 'number') {
+        const na = invoiceNumberSortParts(a.number);
+        const nb = invoiceNumberSortParts(b.number);
+        const p = na.prefix.localeCompare(nb.prefix, undefined, { sensitivity: 'base' });
+        if (p) return p * sign;
+        return compareNullableNum(na.n, nb.n, sign);
+      }
+      if (key === 'site') {
+        const as = invoiceSite(a);
+        const bs = invoiceSite(b);
+        if (!as && !bs) return 0;
+        if (!as) return 1;
+        if (!bs) return -1;
+        return as.localeCompare(bs, undefined, { sensitivity: 'base' }) * sign;
+      }
+      if (key === 'customer') {
+        const as = a.clientName || '';
+        const bs = b.clientName || '';
+        if (!as && !bs) return 0;
+        if (!as) return 1;
+        if (!bs) return -1;
+        return as.localeCompare(bs, undefined, { numeric: true, sensitivity: 'base' }) * sign;
+      }
+      if (key === 'status') {
+        const sa = getStatus(a);
+        const sb = getStatus(b);
+        const oa = INVOICE_STATUS_ORDER[sa] || 99;
+        const ob = INVOICE_STATUS_ORDER[sb] || 99;
+        if (oa !== ob) return (oa - ob) * sign;
+        return sa.localeCompare(sb, undefined, { sensitivity: 'base' }) * sign;
+      }
+      return 0;
+    }
+    function filterInvoiceLedger(list, query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) return list.slice();
+      return list.filter(inv => {
+        const st = getStatus(inv);
+        const site = invoiceSite(inv);
+        return (inv.number || '').toLowerCase().includes(q)
+          || (inv.clientName || '').toLowerCase().includes(q)
+          || site.toLowerCase().includes(q)
+          || st.toLowerCase().includes(q)
+          || (inv.notes || '').toLowerCase().includes(q);
+      });
+    }
+    function sortInvoiceLedgerList(list, key, dir) {
+      return list.slice().sort((a, b) => {
+        const c = compareInvoiceLedger(a, b, key, dir);
+        if (c) return c;
+        return compareInvoiceLedger(a, b, 'number', 'asc');
+      });
+    }
+    function getInvoiceLedgerRows() {
+      const q = $('search-invoice-table') ? $('search-invoice-table').value : '';
+      const filtered = filterInvoiceLedger(state.invoices || [], q);
+      return sortInvoiceLedgerList(filtered, invoiceLedgerState.sortKey, invoiceLedgerState.sortDir);
+    }
+    function sortInvoiceLedger(key) {
+      if (invoiceLedgerState.sortKey === key) {
+        invoiceLedgerState.sortDir = invoiceLedgerState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        invoiceLedgerState.sortKey = key;
+        invoiceLedgerState.sortDir = 'asc';
+      }
+      renderInvoiceLedger();
+    }
+    function ledgerSortInd(key) {
+      if (invoiceLedgerState.sortKey !== key) return '↕';
+      return invoiceLedgerState.sortDir === 'asc' ? '▲' : '▼';
+    }
+    function ledgerTh(key, label, extraClass) {
+      const sorted = invoiceLedgerState.sortKey === key ? ' is-sorted' : '';
+      const aria = invoiceLedgerState.sortKey === key
+        ? (invoiceLedgerState.sortDir === 'asc' ? 'ascending' : 'descending')
+        : 'none';
+      return '<th class="th-sort' + sorted + (extraClass ? ' ' + extraClass : '') + '" aria-sort="' + aria + '">' +
+        '<button type="button" class="th-sort-btn" onclick="sortInvoiceLedger(\'' + key + '\')">' +
+        label + '<span class="sort-ind">' + ledgerSortInd(key) + '</span></button></th>';
+    }
+    function renderInvoiceLedger() {
+      const wrap = $('invoice-ledger-wrap');
+      if (!wrap) return;
+      const list = getInvoiceLedgerRows();
+      if (!list.length) {
+        wrap.innerHTML = '<div class="empty"><h3>No invoices found</h3><p>Create an invoice, or clear the filter</p></div>';
+        return;
+      }
+      const total = list.reduce((s, inv) => s + calcInvoiceTotal(inv), 0);
+      wrap.innerHTML =
+        '<table class="invoice-table invoice-ledger">' +
+          '<thead><tr>' +
+            ledgerTh('number', 'Number') +
+            ledgerTh('date', 'Date') +
+            ledgerTh('dueDate', 'Due') +
+            ledgerTh('site', 'Location') +
+            ledgerTh('customer', 'Customer') +
+            ledgerTh('amount', 'Amount', 'num') +
+            ledgerTh('status', 'Status') +
+          '</tr></thead>' +
+          '<tbody>' +
+            list.map(inv => {
+              const site = invoiceSite(inv);
+              return '<tr>' +
+                '<td class="mono">' + esc(inv.number || '—') + '</td>' +
+                '<td class="mono">' + esc(inv.date || '—') + '</td>' +
+                '<td class="mono">' + esc(inv.dueDate || '—') + '</td>' +
+                '<td class="site-cell" title="' + esc(site) + '">' + esc(site || '—') + '</td>' +
+                '<td>' + esc(inv.clientName || '—') + '</td>' +
+                '<td class="mono num">' + money(calcInvoiceTotal(inv)) + '</td>' +
+                '<td>' + statusBadgeHTML(inv) + '</td>' +
+              '</tr>';
+            }).join('') +
+          '</tbody>' +
+        '</table>' +
+        '<div class="table-summary">' +
+          '<span>' + list.length + ' invoice' + (list.length === 1 ? '' : 's') + '</span>' +
+          '<span>Visible total <strong>' + money(total) + '</strong></span>' +
+        '</div>';
+    }
+    function buildInvoiceTablePrintHTML(list, stamp) {
+      const total = list.reduce((s, inv) => s + calcInvoiceTotal(inv), 0);
+      const rows = list.map(inv => {
+        const site = invoiceSite(inv);
+        return '<tr>' +
+          '<td>' + esc(inv.number || '—') + '</td>' +
+          '<td>' + esc(inv.date || '—') + '</td>' +
+          '<td>' + esc(inv.dueDate || '—') + '</td>' +
+          '<td>' + esc(site || '—') + '</td>' +
+          '<td>' + esc(inv.clientName || '—') + '</td>' +
+          '<td class="num">' + money(calcInvoiceTotal(inv)) + '</td>' +
+          '<td>' + esc(getStatus(inv)) + '</td>' +
+        '</tr>';
+      }).join('');
+      return '<div class="invoice-table-print">' +
+        '<div class="invoice-table-print-banner">' +
+          '<h1>Invoice Table</h1>' +
+          '<div class="print-when">printed ' + esc(stamp) + '</div>' +
+        '</div>' +
+        '<table>' +
+          '<thead><tr>' +
+            '<th>Number</th><th>Date</th><th>Due</th><th>Location</th>' +
+            '<th>Customer</th><th class="num">Amount</th><th>Status</th>' +
+          '</tr></thead>' +
+          '<tbody>' + (rows || '<tr><td colspan="7">No invoices</td></tr>') + '</tbody>' +
+          '<tfoot><tr>' +
+            '<td colspan="5">' + list.length + ' invoice' + (list.length === 1 ? '' : 's') + '</td>' +
+            '<td class="num">' + money(total) + '</td>' +
+            '<td></td>' +
+          '</tr></tfoot>' +
+        '</table>' +
+      '</div>';
+    }
+    function printInvoiceTable() {
+      const list = getInvoiceLedgerRows();
+      const stamp = formatPrintDateTime(new Date());
+      const printEl = $('print-area');
+      printEl.innerHTML = buildInvoiceTablePrintHTML(list, stamp);
+      printEl.classList.remove('hidden');
+      document.body.classList.add('printing-invoice-table');
+      let pageStyle = $('invoice-table-print-page-style');
+      if (!pageStyle) {
+        pageStyle = document.createElement('style');
+        pageStyle.id = 'invoice-table-print-page-style';
+        document.head.appendChild(pageStyle);
+      }
+      // margin:0 clips Chrome/Safari header/footer chrome; padding on #print-area keeps content inset.
+      pageStyle.textContent = '@page { size: 11in 8.5in; margin: 0; }';
+      const prevTitle = document.title;
+      document.title = 'Invoice Table';
+      let restored = false;
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        document.title = prevTitle || 'InvoiceFlow';
+        document.body.classList.remove('printing-invoice-table');
+        pageStyle.textContent = '';
+        printEl.classList.add('hidden');
+        printEl.innerHTML = '';
+        window.removeEventListener('afterprint', restore);
+      };
+      window.addEventListener('afterprint', restore);
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      setTimeout(() => {
+        window.print();
+        if (!ios) restore();
+        else setTimeout(restore, 60000);
+      }, 100);
     }
 
     function deleteInvoice(id) {

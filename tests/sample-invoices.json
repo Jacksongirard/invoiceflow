@@ -1,0 +1,67 @@
+{
+  "app": "invoiceflow",
+  "version": 4,
+  "business": {
+    "name": "Automated Rx, Inc.",
+    "email": "office@automatedrx.com",
+    "phone": "254-291-0941",
+    "website": "www.automatedrx.com",
+    "address": "2502 W FM 580, Lampasas, TX 76550",
+    "taxId": "",
+    "taxRate": 0,
+    "currency": "$",
+    "prefix": "INV-",
+    "terms": "Payment is due within 30 days of invoice date.",
+    "laborRate": 75,
+    "travelRate": 50,
+    "afterHoursRate": 112.5,
+    "mileageRate": 0.7
+  },
+  "clients": [
+    { "id": "c1", "name": "Lampasas Rx", "email": "lampasas@example.com", "phone": "512-555-0100", "address": "100 E 3rd St, Lampasas, TX" },
+    { "id": "c2", "name": "Cedar Park Pharmacy", "email": "cedar@example.com", "phone": "512-555-0101", "address": "200 E Bell Blvd, Cedar Park, TX" },
+    { "id": "c3", "name": "Austin Specialty", "email": "austin@example.com", "phone": "512-555-0102", "address": "4100 N Lamar, Austin, TX" },
+    { "id": "c4", "name": "Temple Medical", "email": "temple@example.com", "phone": "254-555-0103", "address": "50 S 1st St, Temple, TX" },
+    { "id": "c5", "name": "Burnet Clinic", "email": "burnet@example.com", "phone": "512-555-0104", "address": "12 Main St, Burnet, TX" }
+  ],
+  "invoices": [
+    {
+      "id": "i1", "number": "INV-002", "status": "paid", "date": "2026-01-15", "dueDate": "2026-02-14",
+      "clientName": "Lampasas Rx", "clientAddress": "100 E 3rd St, Lampasas, TX",
+      "items": [{ "id": "l1", "type": "labor", "desc": "Counter install", "qty": 8, "rate": 75, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 600, "paidAt": "26-02-10", "notes": ""
+    },
+    {
+      "id": "i2", "number": "INV-010", "status": "sent", "date": "2026-03-01", "dueDate": "2026-03-31",
+      "clientName": "Cedar Park Pharmacy", "clientAddress": "200 E Bell Blvd, Cedar Park, TX",
+      "items": [{ "id": "l2", "type": "labor", "desc": "Robot service", "qty": 4, "rate": 75, "taxable": true }, { "id": "l2b", "type": "mileage", "desc": "Mileage", "qty": 80, "rate": 0.7, "taxable": false }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i3", "number": "INV-003", "status": "draft", "date": "2026-02-01", "dueDate": "2026-03-03",
+      "clientName": "Austin Specialty", "clientAddress": "4100 N Lamar, Austin, TX",
+      "items": [{ "id": "l3", "type": "labor", "desc": "Training", "qty": 2, "rate": 75, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i4", "number": "INV-004", "status": "overdue", "date": "2025-12-20", "dueDate": "2026-01-19",
+      "clientName": "Temple Medical", "clientAddress": "50 S 1st St, Temple, TX",
+      "items": [{ "id": "l4", "type": "labor", "desc": "After-hours repair", "qty": 6, "rate": 112.5, "taxable": true }, { "id": "l4b", "type": "materials", "desc": "Parts at cost", "qty": 1, "rate": 220, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i5", "number": "INV-005", "status": "partial", "date": "2026-04-12", "dueDate": "2026-05-12",
+      "clientName": "Burnet Clinic", "clientAddress": "12 Main St, Burnet, TX",
+      "items": [{ "id": "l5", "type": "labor", "desc": "Cabinet work", "qty": 10, "rate": 75, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 300, "paidAt": "", "notes": ""
+    },
+    {
+      "id": "i6", "number": "INV-007", "status": "sent", "date": "2026-05-08", "dueDate": "2026-06-07",
+      "clientName": "Lampasas Rx", "clientAddress": "100 E 3rd St, Lampasas, TX",
+      "items": [{ "id": "l6", "type": "travel", "desc": "Travel time", "qty": 3, "rate": 50, "taxable": true }, { "id": "l6b", "type": "labor", "desc": "PM visit", "qty": 5, "rate": 75, "taxable": true }],
+      "taxRate": 0, "discount": 0, "amountPaid": 0, "paidAt": "", "notes": ""
+    }
+  ],
+  "timeEntries": [],
+  "nextInvNum": 11
+}
