@@ -146,6 +146,7 @@ assert.deepStrictEqual(paid.map(i => i.number), ['INV-2']);
 // Print HTML keeps sort order, title, date, and total
 sandbox.esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 sandbox.money = (n) => '$' + Number(n || 0).toFixed(2);
+sandbox.formatDate = (s) => s || '';
 const sorted = sandbox.sortInvoiceLedgerList(invoices, 'site', 'asc');
 const printHtml = sandbox.buildInvoiceTablePrintHTML(sorted, '12/4/2026, 9:00:00 AM');
 assert.ok(printHtml.includes('<h1>Invoice Table</h1>'));
@@ -159,6 +160,8 @@ assert.ok(html.includes('data-page="invoicetable"'));
 assert.ok(html.includes('id="page-invoicetable"'));
 assert.ok(html.includes('printInvoiceTable()'));
 assert.ok(html.includes('size: 11in 8.5in'));
+assert.ok(html.includes('@page { margin: 0; size: letter; }'), 'PR #6 invoice print @page letter must stay');
+assert.ok(html.includes('clearInvoiceTablePrintMode()'));
 assert.ok(html.includes('display: table-header-group'));
 assert.ok(html.includes('sortInvoiceLedger(\'date\')') || html.includes("sortInvoiceLedger('date')") || html.includes("onclick=\"sortInvoiceLedger('date')\"") || html.includes("ledgerTh('date'"));
 ['number', 'date', 'dueDate', 'site', 'customer', 'amount', 'status'].forEach(key => {
