@@ -52,12 +52,25 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   extractConst(html, 'INVOICE_STATUS_ORDER') + '\n' +
+  extractConst(html, 'INVOICE_STATUS_LABELS') + '\n' +
+  extractConst(html, 'LEDGER_BLANK_VALUE') + '\n' +
   extractFunction(html, 'dateSortValue') + '\n' +
   extractFunction(html, 'invoiceNumberSortParts') + '\n' +
   extractFunction(html, 'invoiceSite') + '\n' +
   extractFunction(html, 'compareNullableNum') + '\n' +
   extractFunction(html, 'compareInvoiceLedger') + '\n' +
+  extractFunction(html, 'emptyInvoiceLedgerFilters') + '\n' +
+  extractFunction(html, 'asLedgerStringArray') + '\n' +
+  extractFunction(html, 'normalizeInvoiceLedgerFilters') + '\n' +
+  extractFunction(html, 'customerBrandToken') + '\n' +
+  extractFunction(html, 'customerBelongsToFamily') + '\n' +
+  extractFunction(html, 'invoiceMatchesCategoryFilter') + '\n' +
+  extractFunction(html, 'invoiceMatchesCustomerFilter') + '\n' +
+  extractFunction(html, 'dateMatchesFilter') + '\n' +
+  extractFunction(html, 'amountMatchesFilter') + '\n' +
+  extractFunction(html, 'ledgerTextMatches') + '\n' +
   extractFunction(html, 'filterInvoiceLedger') + '\n' +
+  extractFunction(html, 'invoiceStatusLabel') + '\n' +
   extractFunction(html, 'sortInvoiceLedgerList') + '\n' +
   extractFunction(html, 'buildInvoiceTablePrintHTML'),
   sandbox
@@ -151,6 +164,7 @@ const sorted = sandbox.sortInvoiceLedgerList(invoices, 'site', 'asc');
 const printHtml = sandbox.buildInvoiceTablePrintHTML(sorted, '12/4/2026, 9:00:00 AM');
 assert.ok(printHtml.includes('<h1>Invoice Table</h1>'));
 assert.ok(printHtml.includes('printed 12/4/2026, 9:00:00 AM'));
+assert.ok(printHtml.includes('All invoices') || printHtml.includes('print-filters'));
 assert.ok(printHtml.includes('<thead>'));
 assert.ok(/INV-2[\s\S]*INV-5[\s\S]*INV-10/.test(printHtml));
 assert.ok(printHtml.includes('$2705.50') || printHtml.includes('$2,705.50') || printHtml.includes('2705.50'));
@@ -159,6 +173,8 @@ assert.ok(printHtml.includes('$2705.50') || printHtml.includes('$2,705.50') || p
 assert.ok(html.includes('data-page="invoicetable"'));
 assert.ok(html.includes('id="page-invoicetable"'));
 assert.ok(html.includes('printInvoiceTable()'));
+assert.ok(html.includes('clearInvoiceLedgerFilters()'));
+assert.ok(html.includes('id="invoice-ledger-clear"'));
 assert.ok(html.includes('size: 11in 8.5in'));
 assert.ok(html.includes('@page { margin: 0; size: letter; }'), 'PR #6 invoice print @page letter must stay');
 assert.ok(html.includes('clearInvoiceTablePrintMode()'));
