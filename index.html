@@ -4970,17 +4970,25 @@
       const ledger = distLedger();
       const sumL = (arr, k) => arr.reduce((s, m) => s + ledger[m.month][k], 0);
       const lastReal = real[real.length - 1];
-      // Summary card only: Girard, Inc. shown together with Ben's salary cost, to compare fairly with Structure Electronics.
+      // Summary cards: both companies headline the same 45% share. Ben's salary is part of Girard, Inc.'s 45%,
+      // and reimbursables (mileage / out-of-pocket) are shown separately because they are not part of the 45%.
       const giSalary = sum(real, c => c.salary);
+      const shareGI = sum(real, c => c.split);
+      const shareSEI = sum(real, c => c.split);
+      const giDistNet = sum(real, c => c.split - c.salary);
+      const reimbGI = sum(real, c => c.ben + c.gi + c.expGI);
+      const reimbSEI = sum(real, c => c.sei + c.expSEI);
+      const retained = sum(real, c => c.retained);
       const lastAny = list[list.length - 1];
       const endGI = lastAny ? ledger[lastAny.month].runGI : 0;
       const endSEI = lastAny ? ledger[lastAny.month].runSEI : 0;
       $('dist-stats').innerHTML =
-        '<div class="stat-card blue"><div class="stat-label">Income (' + distYear + ')</div><div class="stat-value">' + distMoney(sum(real, c => c.income)) + '</div><div class="stat-sub">' + real.length + ' month' + (real.length !== 1 ? 's' : '') + ' entered</div></div>' +
-        '<div class="stat-card green"><div class="stat-label">Girard, Inc. (Ben)</div><div class="stat-value">' + distMoney(sum(real, c => c.giDist) + giSalary) + '</div><div class="stat-sub">' + distMoney(sum(real, c => c.giDist)) + ' distributions + ' + distMoney(giSalary) + ' Ben\'s salary<br>Paid ' + distMoney(sumL(list, 'giPaid')) + ' · still owed ' + distMoney(endGI) + '</div></div>' +
-        '<div class="stat-card purple"><div class="stat-label">Structure Electronics (Alex)</div><div class="stat-value">' + distMoney(sum(real, c => c.seiDist)) + '</div><div class="stat-sub">Paid ' + distMoney(sumL(list, 'seiPaid')) + ' · still owed ' + distMoney(endSEI) + '</div></div>' +
-        '<div class="stat-card orange"><div class="stat-label">Total distributed</div><div class="stat-value">' + distMoney(sum(real, c => c.total) + giSalary) + '</div><div class="stat-sub">Both companies combined, incl. Ben\'s salary</div></div>' +
-        '<div class="stat-card teal"><div class="stat-label">Unpaid balance</div><div class="stat-value">' + distMoney(endGI + endSEI) + '</div><div class="stat-sub">GI ' + distMoney(endGI) + ' · SEI ' + distMoney(endSEI) + (lastReal ? ' through ' + esc(distMonthLabel(lastReal.month)) + ', including later payments' : '') + '</div></div>';
+        '<div class="stat-card blue"><div class="stat-label">Income (' + distYear + ')</div><div class="stat-value">' + distMoney(sum(real, c => c.income)) + '</div><div class="stat-sub">' + real.length + ' month' + (real.length !== 1 ? 's' : '') + ' entered<br>ARx 10% retained ' + distMoney(retained) + '</div></div>' +
+        '<div class="stat-card green"><div class="stat-label">Girard, Inc. (Ben) · 45% share</div><div class="stat-value">' + distMoney(shareGI) + '</div><div class="stat-sub">' + distMoney(giSalary) + ' Ben\'s salary + ' + distMoney(giDistNet) + ' distributions<br>Paid ' + distMoney(sumL(list, 'giPaid')) + ' · still owed ' + distMoney(endGI) + '</div></div>' +
+        '<div class="stat-card purple"><div class="stat-label">Structure Electronics (Alex) · 45% share</div><div class="stat-value">' + distMoney(shareSEI) + '</div><div class="stat-sub">' + distMoney(shareSEI) + ' distributions<br>Paid ' + distMoney(sumL(list, 'seiPaid')) + ' · still owed ' + distMoney(endSEI) + '</div></div>' +
+        '<div class="stat-card orange"><div class="stat-label">Total distributed</div><div class="stat-value">' + distMoney(shareGI + shareSEI) + '</div><div class="stat-sub">Both 45% shares combined, incl. Ben\'s salary<br>Reimbursements not included</div></div>' +
+        '<div class="stat-card teal"><div class="stat-label">Unpaid balance</div><div class="stat-value">' + distMoney(endGI + endSEI) + '</div><div class="stat-sub">GI ' + distMoney(endGI) + ' · SEI ' + distMoney(endSEI) + (lastReal ? ' through ' + esc(distMonthLabel(lastReal.month)) + ', including later payments' : '') + '</div></div>' +
+        '<div class="stat-card"><div class="stat-label">Reimbursements (mileage/out-of-pocket)</div><div class="stat-value" style="font-size:22px">Ben/GI ' + distMoney(reimbGI) + '</div><div class="stat-sub">SEI ' + distMoney(reimbSEI) + '<br>Not part of the 45%. Included in each company\'s paid / still owed.</div></div>';
       const rows = list.map(m => {
         const c = distCalc(m);
         return '<tr class="dist-month-row' + (distSelected === m.month ? ' is-selected' : '') + '" onclick="distSelect(\'' + m.month + '\')">' +
