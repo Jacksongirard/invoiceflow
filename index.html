@@ -4970,14 +4970,16 @@
       const ledger = distLedger();
       const sumL = (arr, k) => arr.reduce((s, m) => s + ledger[m.month][k], 0);
       const lastReal = real[real.length - 1];
+      // Summary card only: Girard, Inc. shown together with Ben's salary cost, to compare fairly with Structure Electronics.
+      const giSalary = sum(real, c => c.salary);
       const lastAny = list[list.length - 1];
       const endGI = lastAny ? ledger[lastAny.month].runGI : 0;
       const endSEI = lastAny ? ledger[lastAny.month].runSEI : 0;
       $('dist-stats').innerHTML =
         '<div class="stat-card blue"><div class="stat-label">Income (' + distYear + ')</div><div class="stat-value">' + distMoney(sum(real, c => c.income)) + '</div><div class="stat-sub">' + real.length + ' month' + (real.length !== 1 ? 's' : '') + ' entered</div></div>' +
-        '<div class="stat-card green"><div class="stat-label">Girard, Inc. (Ben)</div><div class="stat-value">' + distMoney(sum(real, c => c.giDist)) + '</div><div class="stat-sub">Paid ' + distMoney(sumL(list, 'giPaid')) + ' · still owed ' + distMoney(endGI) + '</div></div>' +
+        '<div class="stat-card green"><div class="stat-label">Girard, Inc. (Ben)</div><div class="stat-value">' + distMoney(sum(real, c => c.giDist) + giSalary) + '</div><div class="stat-sub">' + distMoney(sum(real, c => c.giDist)) + ' distributions + ' + distMoney(giSalary) + ' Ben\'s salary<br>Paid ' + distMoney(sumL(list, 'giPaid')) + ' · still owed ' + distMoney(endGI) + '</div></div>' +
         '<div class="stat-card purple"><div class="stat-label">Structure Electronics (Alex)</div><div class="stat-value">' + distMoney(sum(real, c => c.seiDist)) + '</div><div class="stat-sub">Paid ' + distMoney(sumL(list, 'seiPaid')) + ' · still owed ' + distMoney(endSEI) + '</div></div>' +
-        '<div class="stat-card orange"><div class="stat-label">Total distributed</div><div class="stat-value">' + distMoney(sum(real, c => c.total)) + '</div><div class="stat-sub">Both companies combined</div></div>' +
+        '<div class="stat-card orange"><div class="stat-label">Total distributed</div><div class="stat-value">' + distMoney(sum(real, c => c.total) + giSalary) + '</div><div class="stat-sub">Both companies combined, incl. Ben\'s salary</div></div>' +
         '<div class="stat-card teal"><div class="stat-label">Unpaid balance</div><div class="stat-value">' + distMoney(endGI + endSEI) + '</div><div class="stat-sub">GI ' + distMoney(endGI) + ' · SEI ' + distMoney(endSEI) + (lastReal ? ' through ' + esc(distMonthLabel(lastReal.month)) + ', including later payments' : '') + '</div></div>';
       const rows = list.map(m => {
         const c = distCalc(m);
