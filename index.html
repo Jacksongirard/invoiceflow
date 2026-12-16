@@ -860,6 +860,40 @@
         page-break-inside: avoid;
       }
     }
+    /* ---- Distributions ---- */
+    .dist-pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+    @media (max-width: 1100px) { .dist-pay-grid { grid-template-columns: 1fr; } }
+    table.dist-table td.owed { font-weight: 700; }
+    .dist-box .section-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dist-relabel { font-size: 12px; white-space: normal; max-width: 150px; margin-top: 3px; }
+    .dist-draft-note { font-size: 14px; color: var(--text); opacity: 0.8; margin: -12px 0 18px; }
+    table.dist-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 0; }
+    table.dist-table th, table.dist-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    table.dist-table th { background: var(--surface2); font-weight: 600; font-size: 14px; }
+    table.dist-table th.num, table.dist-table td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+    table.dist-table tbody tr.dist-month-row { cursor: pointer; }
+    table.dist-table tbody tr:hover { background: var(--row-hover); }
+    table.dist-table tbody tr.is-selected { background: var(--primary-soft); }
+    table.dist-table tfoot td { font-weight: 700; background: var(--surface2); border-top: 2px solid var(--border); }
+    table.dist-table td.neg { color: var(--danger); }
+    table.dist-items input { padding: 6px 6px; font-size: 14px; min-width: 0; width: 100%; }
+    table.dist-items input.num { min-width: 70px; }
+    table.dist-items input.num { text-align: right; font-family: var(--mono); }
+    table.dist-items td { padding: 6px 8px; }
+    .dist-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+    .dist-detail-grid > div:last-child { max-width: 900px; }
+    @media (max-width: 1100px) { .dist-detail-grid { grid-template-columns: 1fr; } }
+    .dist-calc { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .dist-calc td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+    .dist-calc td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .dist-calc tr.total td { font-weight: 700; border-top: 2px solid var(--border); }
+    .dist-calc tr.sub td:first-child { padding-left: 18px; opacity: 0.9; }
+    .dist-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dist-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .dist-box h4 { margin: 0 0 6px; font-size: 16px; }
+    .dist-box .big { font-size: 26px; font-weight: 700; font-family: var(--mono); }
+    .dist-muted { font-size: 14px; opacity: 0.8; }
+    .dist-warn { font-size: 14px; border: 1px solid var(--warning); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -907,6 +941,10 @@
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
         Line Items
       </button>
+            <button class="nav-btn" data-page="distributions">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Distributions
+      </button>
       <button class="nav-btn" data-page="settings">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         Settings
@@ -936,6 +974,30 @@
           <span class="theme-label theme-label-to-dark">Dark mode</span>
         </button>
       </header>
+
+            <!-- ==================== DISTRIBUTIONS ==================== -->
+      <div id="page-distributions" class="page hidden">
+        <div class="page-header">
+          <div>
+            <h2>Distributions</h2>
+            <p>Monthly distributions from Automated Rx, Inc. to Girard, Inc. and Structure Electronics</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="dist-year" onchange="distYearChanged()" style="width:auto;min-width:110px"></select>
+            <button class="btn btn-secondary" onclick="distAddNextMonth()">Add month</button>
+          </div>
+        </div>
+        <div class="dist-draft-note">Monthly distributions from Automated Rx, Inc. to Girard, Inc. and Structure Electronics. Saved with the invoice data, so every device sees the same entries.</div>
+        <div class="stats" id="dist-stats"></div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-scroll" id="dist-months-wrap"></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;margin-top:20px">
+          <div class="section-title" style="padding:16px 16px 0"><span>Payments by month</span></div>
+          <div class="table-scroll" id="dist-payments-wrap"></div>
+        </div>
+        <div id="dist-detail"></div>
+      </div>
 
       <!-- ==================== DASHBOARD ==================== -->
       <div id="page-dashboard" class="page">
@@ -1722,7 +1784,9 @@
         nextEstNum: state.nextEstNum || 1,
         updatedAt: new Date().toISOString(),
         app: 'invoiceflow',
-        version: 5
+        version: 5,
+        // Distributions ride along with the invoice data (invoiceflow-data.json via /api/data).
+        ...(distStateForSave() ? { distributions: distStateForSave() } : {})
       };
     }
     function applyData(data, { silent } = {}) {
@@ -1756,6 +1820,7 @@
       } else if (state.business.theme === 'light' || state.business.theme === 'dark') {
         applyTheme(state.business.theme);
       }
+      if (data.distributions && Array.isArray(data.distributions.months)) distAdoptSynced(data.distributions);
       // local cache
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
       updateLastSaved();
@@ -1930,14 +1995,24 @@
       try {
         // Mac / local server path — no file picker API required
         if (serverSyncActive) {
+          const out = serializeState();
+          if (!out.distributions) {
+            // Never drop distributions already saved on the server (e.g. a save that happens before they are loaded).
+            try {
+              const cur = await fetch('/api/data', { cache: 'no-store' });
+              const cb = await cur.json();
+              if (cur.ok && cb && cb.data && cb.data.distributions) out.distributions = cb.data.distributions;
+            } catch (e) {}
+          }
           const res = await fetch('/api/data', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(serializeState())
+            body: JSON.stringify(out)
           });
           const body = await res.json().catch(() => ({}));
           if (!res.ok || body.ok === false) throw new Error(body.error || 'Server save failed');
           if (!quiet) toast(serverSyncMeta && serverSyncMeta.lan ? 'Saved to NAS sync file' : 'Saved to Dropbox sync file');
+          if (distNeedsSyncPush) setTimeout(() => distPushIfNeeded(), 0);
           updateSyncStatusUI();
           updateLastSaved();
           return;
@@ -2453,6 +2528,7 @@
       if (page === 'clients') renderClients();
       if (page === 'lineitems') renderLineItemTypes();
       if (page === 'settings') { loadSettingsForm(); updateSyncStatusUI(); }
+      if (page === 'distributions') renderDistributions();
     }
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -4613,6 +4689,566 @@
       toast('Local data cleared');
     }
 
+
+    // ---------- Distributions ----------
+    const DIST_KEY = 'invoiceflow_distributions_draft_v1';
+    const DIST_SEED = [{"month": "2026-01", "items": [{"job": "2512T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2512T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2512T4", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2512T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "251215M9_SC", "location": "Taunton", "ben": 108.5, "gi": 764.69, "sei": 0, "other": 0, "travel": 2520, "labor": 6930}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: pd Jan 28. Ben/GI: pd Jan 28.", "placeholder": false, "sheet": {"income": 22062.5, "split": 9928.125, "alex": 9928.125, "ben": 7006.575}, "sheetTiming": "previous", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-01-28", "amount": 7006.58, "note": "BILL, invoice 2601"}], "sei": [{"date": "2026-01-28", "amount": 9928.13, "note": "BILL, invoice 2601"}]}, "expenses": []}, {"month": "2026-02", "items": [{"job": "2601T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2601T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2601T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2601T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260103GP_SC", "location": "GP", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 1588.13}, {"job": "260109GP_SC", "location": "GP", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 1732.5}, {"job": "260119M9_SC", "location": "Taunton", "ben": 112.38, "gi": 0, "sei": 0, "other": 0, "travel": 2677.5, "labor": 2165.63}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: 75% pd Mar 10; 2,585.39 pd 4/13. Ben/GI: 75% pd Mar 10; 1,784.43 pd Apr 13.", "placeholder": false, "sheet": {"income": 22981.26, "split": 10341.567, "alex": 10341.567, "ben": 7137.707}, "sheetTiming": "previous", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-03-10", "amount": 5353.28, "note": "BILL, invoice 2602 (75%)"}, {"date": "2026-04-13", "amount": 1784.43, "note": "BILL, invoice 2602B (balance)"}], "sei": [{"date": "2026-03-10", "amount": 7756.18, "note": "BILL, invoice 2602 (75%)"}, {"date": "2026-04-13", "amount": 2585.39, "note": "BILL, invoice 2602B (balance)"}]}, "expenses": []}, {"month": "2026-03", "items": [{"job": "2602T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2602T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2602T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2602T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260205GP_SC", "location": "GP", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 866.25}, {"job": "260209M9_SC", "location": "Taunton", "ben": 112.38, "gi": 0, "sei": 0, "other": 0, "travel": 2835, "labor": 4908.75}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: 5,023.13 on 4-13; 5,023.12 on 6-2. Ben/GI: 3,301.57 on 4-13; 3,301.57 on 6-2.", "placeholder": false, "sheet": {"income": 22325, "split": 10046.25, "alex": 10046.25, "ben": 6603.14}, "sheetTiming": "previous", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-04-13", "amount": 3301.57, "note": "BILL, invoice 2603A"}, {"date": "2026-06-02", "amount": 3301.57, "note": "BILL, part of Jun 2 'Multiple' payment (balance)"}], "sei": [{"date": "2026-04-13", "amount": 5023.13, "note": "BILL, invoice 2603A"}, {"date": "2026-06-02", "amount": 5023.12, "note": "BILL, part of Jun 2 'Multiple' payment (balance)"}]}, "expenses": []}, {"month": "2026-04", "items": [{"job": "2603T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2603T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2603T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2603T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "2603M4_AH", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 1652.52}, {"job": "2603M9_AH", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: 6-2. Ben/GI: 6-2.", "placeholder": false, "sheet": {"income": 14678.15, "split": 6605.1675, "alex": 6605.1675, "ben": 2810.4275}, "sheetTiming": "previous", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-06-02", "amount": 2810.43, "note": "BILL, part of Jun 2 'Multiple' payment"}], "sei": [{"date": "2026-06-02", "amount": 6605.17, "note": "BILL, part of Jun 2 'Multiple' payment"}]}, "expenses": [], "payFlag": "April and May are marked only '6-2' on the sheet. BILL's Jun 2 'Multiple' payments ($7,992.89 GI, $17,303.92 SEI) equal March's remaining halves plus April and May in full, so both months are paid in full."}, {"month": "2026-05", "items": [{"job": "2605T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2605T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2605T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2605T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: 6-2. Ben/GI: 6-2.", "placeholder": false, "sheet": {"income": 12612.5, "split": 5675.625, "alex": 5675.625, "ben": 1880.885}, "sheetTiming": "same", "jobTiming": "same", "payments": {"gi": [{"date": "2026-06-02", "amount": 1880.89, "note": "BILL, part of Jun 2 'Multiple' payment"}], "sei": [{"date": "2026-06-02", "amount": 5675.63, "note": "BILL, part of Jun 2 'Multiple' payment"}]}, "expenses": []}, {"month": "2026-06", "items": [{"job": "2606T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T1 (copy-paste typo, per Ben)"}, {"job": "2606T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T2 (copy-paste typo, per Ben)"}, {"job": "2605T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2605T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260605", "location": "GP", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 1082.81}, {"job": "260619", "location": "", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 649.69}, {"job": "260623M9_AH", "location": "", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}, {"job": "260624M9_AH", "location": "", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}], "salaryCost": 3794.74, "splitPct": 45, "notes": "", "placeholder": false, "sheet": {"income": 17376.26, "split": 7819.317, "alex": 7819.317, "ben": 4503.077}, "sheetTiming": "mixed", "jobTiming": "previous", "payments": {"gi": [], "sei": [{"date": "2026-07-23", "amount": 7819.32, "note": "BILL, invoice 2606"}]}, "expenses": [], "payFlag": "June GI $4,503.08 has no payment of its own in BILL. The July tab carries it into July's GI total, and it is covered by the Aug 7 $10,000 GI payment."}, {"month": "2026-07", "items": [{"job": "2607T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T1 (copy-paste typo, per Ben)"}, {"job": "2607T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T2 (copy-paste typo, per Ben)"}, {"job": "2606T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2606T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260711", "location": "Taunton AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}, {"job": "260721", "location": "Taunton AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 826.26}, {"job": "260724", "location": "Taunton AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}, {"job": "260725", "location": "GP AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 826.26}, {"job": "260726", "location": "Uniondale AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}, {"job": "260726", "location": "GP AH", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2891.91}, {"job": "260727", "location": "GP service", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 1588.13, "excludeTravel": true}, {"job": "2606M4", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 6000}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Sheet notes: June 4,503.08 carried; total 12,640.59; Aug 7 $10,000 payment to GI directly from ARx checking; remaining 2,640.59.", "placeholder": false, "sheet": {"income": 25984.45, "split": 11693.0025, "alex": 11693.0025, "ben": 8137.5125}, "sheetTiming": "mixed", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-08-07", "amount": 10000, "note": "Aug 7, $10,000 payment to GI directly from ARx checking; Paid directly to Girard, Inc. credit card (not via BILL)", "notInBill": true}], "sei": [{"date": "2026-08-14", "amount": 10000, "note": "BILL, invoice 2607"}]}, "expenses": [], "payFlag": "GI: June's 4,503.08 carried in, total 12,640.59, Aug 7 $10,000 to GI (Paid directly to Girard, Inc. credit card (not via BILL)), remaining 2,640.59. Structure Electronics: BILL shows the $10,000 July payment (invoice 2607) on Aug 14, 2026. July SEI $11,693.00 minus $10,000 leaves $1,693.00, but the sheet shows 1,163 remaining; the $530.00 gap is unexplained."}, {"month": "2026-08", "items": [{"job": "2608T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T1 (copy-paste typo, per Ben)"}, {"job": "2608T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5, "relabelNote": "relabeled from 2604T2 (copy-paste typo, per Ben)"}, {"job": "2606T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2607T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260802", "location": "GP stacker move", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 1102.5, "labor": 1652.52}, {"job": "", "location": "", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 4620}, {"job": "260810", "location": "GP Scriptrouter", "ben": 239.25, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 6000}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: balance forward 1,163; paid 8,000 (pd Sep 30); balance forward 4,857.38. Ben/GI: balance forward 2,640.59; paid 4,000 (pd Sep 30); balance forward 6,779.48.", "placeholder": false, "sheet": {"income": 25987.52, "split": 11694.384, "alex": 11694.384, "ben": 8138.894}, "sheetTiming": "mixed", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-09-30", "amount": 4000, "note": "BILL, invoice 2608"}], "sei": [{"date": "2026-09-30", "amount": 8000, "note": "BILL, invoice 2608"}]}, "expenses": []}, {"month": "2026-09", "items": [{"job": "2609T1", "location": "GP M1", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2609T2", "location": "GP M2", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 2887.5}, {"job": "2609 Script Router", "location": "GP", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 500}, {"job": "2609T3", "location": "Uniondale", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 500}, {"job": "2609T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}, {"job": "260905M9_AH", "location": "", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 413.13}, {"job": "260908GP_AH", "location": "", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 894.43}], "salaryCost": 3794.74, "splitPct": 45, "notes": "Alex: balance forward 4,857.38; pd Oct 19 5,000; balance 5,272.03. Ben/GI: balance forward 6,779.48; pd Oct 19 3,000; balance 5,399.39.", "placeholder": false, "sheet": {"income": 12032.56, "split": 5414.652, "alex": 5414.652, "ben": 1619.912}, "sheetTiming": "same", "jobTiming": "same", "payments": {"gi": [], "sei": []}, "expenses": [], "payFlag": "The sheet's September 'pd Oct 19' payments ($3,000 GI, $5,000 SEI) are BILL invoice 2610, so they are logged on October."}, {"month": "2026-10", "items": [{"job": "2609T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}], "salaryCost": 3794.74, "splitPct": 45, "notes": "", "placeholder": true, "sheet": {"income": 3950, "split": 1777.5, "alex": 1777.5, "ben": -2017.24}, "sheetTiming": "previous", "jobTiming": "previous", "payments": {"gi": [{"date": "2026-10-19", "amount": 3000, "note": "BILL, invoice 2610; sheet records this on the September tab as 'pd Oct 19'"}], "sei": [{"date": "2026-10-19", "amount": 5000, "note": "BILL, invoice 2610; sheet records this on the September tab as 'pd Oct 19'"}]}, "expenses": [], "payFlag": "BILL invoice 2610 payments on Oct 19 ($3,000 GI, $5,000 SEI) are logged here by invoice number; the sheet writes them on the September tab. BILL also shows a $1,450 '2610 reimburse' to GI on Oct 16, treated as a reimbursement, not a distribution payment (October tab shows no reimbursables). Placeholder month: its distribution is not counted, but its payments reduce the running balance."}, {"month": "2026-11", "items": [{"job": "2607T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}], "salaryCost": 3794.74, "splitPct": 45, "notes": "", "placeholder": true, "sheet": {"income": 3950, "split": 1777.5, "alex": 1777.5, "ben": -2017.24}, "sheetTiming": "unclear", "jobTiming": "previous", "payments": {"gi": [], "sei": []}, "expenses": []}, {"month": "2026-12", "items": [{"job": "2607T9", "location": "Taunton", "ben": 0, "gi": 0, "sei": 0, "other": 0, "travel": 0, "labor": 3950}], "salaryCost": 3794.74, "splitPct": 45, "notes": "", "placeholder": true, "sheet": {"income": 3950, "split": 1777.5, "alex": 1777.5, "ben": -2017.24}, "sheetTiming": "unclear", "jobTiming": "previous", "payments": {"gi": [], "sei": [{"date": "2026-12-04", "amount": 5000, "note": "BILL, invoice 2612A (balance payment)"}]}, "expenses": [], "payFlag": "BILL invoice 2612A: $5,000 to Structure Electronics on Dec 4, 2026, treated as a balance payment. Placeholder month: its distribution is not counted, but its payments reduce the running balance."}];
+    let distState = null;
+    let distSelected = null;
+    let distYear = null;
+
+    // Distributions sync: the shared copy lives in invoiceflow-data.json under "distributions".
+    // The localStorage draft (DIST_KEY) stays as a local cache, fallback, and migration source.
+    let distSyncedSeen = false;      // shared data has provided distributions
+    let distSyncResolved = false;    // we know whether the shared data has distributions
+    let distNeedsSyncPush = false;   // local distributions (migrated or seeded) still need to be written to the shared file
+    function distValid(d) { return !!(d && typeof d === 'object' && Array.isArray(d.months)); }
+    function distStateForSave() {
+      // Before the shared data has been checked, don't write distributions into it from a stale local copy,
+      // unless there is no server sync at all.
+      if (distValid(distState) && (distSyncResolved || !serverSyncActive)) return distState;
+      return null;
+    }
+    function distAdoptSynced(d) {
+      distState = JSON.parse(JSON.stringify(d));
+      distEnsureTiming();
+      distApplyRelabels();
+      distEnsureExtras();
+      distSyncedSeen = true;
+      distSyncResolved = true;
+      distNeedsSyncPush = false;
+      try { localStorage.setItem(DIST_KEY, JSON.stringify(distState)); } catch (e) {}
+      if (typeof _currentPage !== 'undefined' && _currentPage === 'distributions') renderDistributions();
+    }
+    // Called after the server sync file has been read (or when there is no server).
+    async function distResolveSync(serverData) {
+      if (distSyncedSeen) return;
+      if (distValid(serverData && serverData.distributions)) { distAdoptSynced(serverData.distributions); return; }
+      distLoad(); // localStorage draft if present, otherwise the 2026 seed
+      distSyncResolved = true;
+      if (serverSyncActive && serverData && typeof serverData === 'object' && Object.keys(serverData).length) {
+        distNeedsSyncPush = true;
+        await distPushIfNeeded();
+      }
+    }
+    async function distPushIfNeeded() {
+      if (!distNeedsSyncPush || !serverSyncActive) return;
+      try {
+        // Re-read right before writing so a newer copy from another device is not replaced,
+        // and so invoice data written meanwhile is kept.
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        const body = await res.json();
+        const data = body && body.data;
+        if (!res.ok || !data || typeof data !== 'object' || !Object.keys(data).length) return;
+        if (distValid(data.distributions)) { distAdoptSynced(data.distributions); return; }
+        const put = await fetch('/api/data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, distributions: distState })
+        });
+        const pb = await put.json().catch(() => ({}));
+        if (!put.ok || pb.ok === false) throw new Error(pb.error || 'Server save failed');
+        distNeedsSyncPush = false;
+        distSyncedSeen = true;
+      } catch (e) {
+        console.error('distributions sync', e);
+      }
+    }
+
+    function distLoad() {
+      if (distState) return;
+      try {
+        const raw = localStorage.getItem(DIST_KEY);
+        if (raw) distState = JSON.parse(raw);
+      } catch (e) { console.error(e); }
+      if (!distState || !Array.isArray(distState.months)) {
+        distState = { months: JSON.parse(JSON.stringify(DIST_SEED)) };
+      }
+      distEnsureTiming();
+      distApplyRelabels();
+      distEnsureExtras();
+    }
+    function distSave() {
+      try { localStorage.setItem(DIST_KEY, JSON.stringify(distState)); } catch (e) { toast('Could not save distributions', 'error'); }
+      // Also save into the shared invoice data (local cache now, sync file shortly after).
+      try {
+        if (distStateForSave()) localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
+      } catch (e) {}
+      scheduleSyncPush();
+    }
+    function distNum(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+    function distRound(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+    function distMoney(n) {
+      const s = money(Math.abs(n));
+      return n < -0.004 ? '-' + s : s;
+    }
+    function distMonthLabel(ym) {
+      const p = ym.split('-').map(Number);
+      return new Date(p[0], p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    }
+    // Mirrors the spreadsheet:
+    //   income = Other income + Travel time + Labor
+    //   split  = income x 45%
+    //   Structure Electronics (Alex) = split + SEI reimbursables
+    //   Girard, Inc. (Ben) = split - Ben's salary cost + Ben reimbursables + GI reimbursables
+    function distCalc(mo) {
+      let other = 0, travel = 0, labor = 0, ben = 0, gi = 0, sei = 0, excludedTravel = 0;
+      (mo.items || []).forEach(it => {
+        other += distNum(it.other);
+        if (it.excludeTravel) excludedTravel += distNum(it.travel); else travel += distNum(it.travel);
+        labor += distNum(it.labor);
+        ben += distNum(it.ben); gi += distNum(it.gi); sei += distNum(it.sei);
+      });
+      const gross = other + travel + labor;
+      let expTotal = 0, expGI = 0, expSEI = 0, expARx = 0;
+      (mo.expenses || []).forEach(e => {
+        const a = distNum(e.amount);
+        expTotal += a;
+        if (e.paidBy === 'gi') expGI += a; else if (e.paidBy === 'sei') expSEI += a; else expARx += a;
+      });
+      const income = gross - expTotal;
+      const pct = mo.splitPct == null ? 45 : distNum(mo.splitPct);
+      const split = income * pct / 100;
+      const salary = distNum(mo.salaryCost);
+      const seiDist = split + sei + expSEI;
+      const giDist = split - salary + ben + gi + expGI;
+      return { other, travel, labor, ben, gi, sei, excludedTravel, gross, expTotal, expGI, expSEI, expARx, income, pct, split, salary,
+               seiDist, giDist, total: seiDist + giDist, retained: income - 2 * split };
+    }
+    function distEnsureExtras() {
+      const seedByMonth = {};
+      DIST_SEED.forEach(m => { seedByMonth[m.month] = m; });
+      // Payment logs re-seeded from Ben's BILL payment history (Dec 16, 2026). Older stored drafts get the new logs once.
+      const reseed = distState.paySeedVersion !== 2;
+      distState.months.forEach(m => {
+        const s = seedByMonth[m.month];
+        if (reseed && s) {
+          m.payments = JSON.parse(JSON.stringify(s.payments));
+          if (s.payFlag) m.payFlag = s.payFlag; else delete m.payFlag;
+        }
+        if (!m.payments) m.payments = s && s.payments ? JSON.parse(JSON.stringify(s.payments)) : { gi: [], sei: [] };
+        if (!m.payments.gi) m.payments.gi = [];
+        if (!m.payments.sei) m.payments.sei = [];
+        if (!Array.isArray(m.expenses)) m.expenses = [];
+        if (s && s.payFlag && m.payFlag == null) m.payFlag = s.payFlag;
+      });
+      if (reseed) distState.paySeedVersion = 2;
+      // Wording only: Ben confirmed the Aug 7 GI $10,000 went directly to the GI credit card.
+      distState.months.forEach(m => {
+        ['gi', 'sei'].forEach(co => ((m.payments && m.payments[co]) || []).forEach(q => {
+          if (typeof q.note === 'string') q.note = q.note.replace('not in BILL export', 'Paid directly to Girard, Inc. credit card (not via BILL)');
+        }));
+        if (typeof m.payFlag === 'string') m.payFlag = m.payFlag.replace('not in BILL export', 'Paid directly to Girard, Inc. credit card (not via BILL)');
+      });
+    }
+    function distPaid(mo, co) { return ((mo.payments && mo.payments[co]) || []).reduce((s, p) => s + distNum(p.amount), 0); }
+    // Running unpaid balance per company across all non-placeholder months, in month order.
+    function distLedger() {
+      const out = {};
+      let runGI = 0, runSEI = 0;
+      distState.months.slice().sort((a, b) => a.month.localeCompare(b.month)).forEach(m => {
+        const c = distCalc(m);
+        const giPaid = distPaid(m, 'gi'), seiPaid = distPaid(m, 'sei');
+        // Placeholder months' distributions are not counted, but payments logged on them (e.g. BILL 2610, 2612A) still reduce the balance.
+        if (!m.placeholder) { runGI += c.giDist; runSEI += c.seiDist; }
+        runGI -= giPaid; runSEI -= seiPaid;
+        out[m.month] = { giPaid, seiPaid, giOwed: c.giDist - giPaid, seiOwed: c.seiDist - seiPaid, runGI, runSEI };
+      });
+      return out;
+    }
+    function distCompanyName(co) { return co === 'gi' ? 'Girard, Inc.' : 'Structure Electronics'; }
+    function distPaymentsHTML(mo, co, led) {
+      const ym = mo.month;
+      const list = (mo.payments && mo.payments[co]) || [];
+      const rows = list.map((p, i) => '<tr>' +
+        '<td><input type="date" value="' + esc(p.date || '') + '" onchange="distPayChange(\'' + ym + '\',\'' + co + '\',' + i + ',\'date\',this.value)"></td>' +
+        '<td><input class="num" type="number" step="0.01" value="' + (distNum(p.amount) || '') + '" onchange="distPayChange(\'' + ym + '\',\'' + co + '\',' + i + ',\'amount\',this.value)"></td>' +
+        '<td><input value="' + esc(p.note || '') + '" onchange="distPayChange(\'' + ym + '\',\'' + co + '\',' + i + ',\'note\',this.value)">' + (p.needsDate && !p.date ? ' <span class="badge badge-partial">needs a date</span>' : '') + (p.notInBill ? ' <span class="badge badge-partial">Paid directly to Girard, Inc. credit card (not via BILL)</span>' : '') + '</td>' +
+        '<td><button class="btn btn-sm btn-secondary" onclick="distRemovePayment(\'' + ym + '\',\'' + co + '\',' + i + ')" title="Remove payment">&#10005;</button></td>' +
+      '</tr>').join('');
+      const c = distCalc(mo);
+      const dist = co === 'gi' ? c.giDist : c.seiDist;
+      const paid = co === 'gi' ? led.giPaid : led.seiPaid;
+      const owed = co === 'gi' ? led.giOwed : led.seiOwed;
+      const run = co === 'gi' ? led.runGI : led.runSEI;
+      return '<div class="dist-box"><div class="section-title"><h4 style="margin:0">' + distCompanyName(co) + ' payments</h4>' +
+          '<button class="btn btn-sm btn-secondary" onclick="distAddPayment(\'' + ym + '\',\'' + co + '\')">Add payment</button></div>' +
+        '<div class="table-scroll"><table class="dist-table dist-items" style="min-width:0">' +
+          '<thead><tr><th>Date</th><th class="num">Amount</th><th>Note</th><th></th></tr></thead>' +
+          '<tbody>' + (rows || '<tr><td colspan="4" class="dist-muted">No payments recorded</td></tr>') + '</tbody></table></div>' +
+        '<table class="dist-calc" style="margin-top:8px">' +
+          '<tr><td>Distribution this month</td><td class="num">' + distMoney(dist) + '</td></tr>' +
+          '<tr><td>Paid</td><td class="num">' + distMoney(paid) + '</td></tr>' +
+          '<tr class="total"><td>' + (owed < -0.005 ? 'Overpaid this month' : 'Still owed this month') + '</td><td class="num">' + distMoney(owed) + '</td></tr>' +
+          '<tr><td>Unpaid balance through ' + esc(distMonthLabel(ym)) + '</td><td class="num"><strong>' + distMoney(run) + '</strong></td></tr>' +
+        '</table></div>';
+    }
+    function distExpensesHTML(mo, c) {
+      const ym = mo.month;
+      const rows = (mo.expenses || []).map((e, i) => '<tr>' +
+        '<td><input value="' + esc(e.job || '') + '" onchange="distExpChange(\'' + ym + '\',' + i + ',\'job\',this.value)"></td>' +
+        '<td><input value="' + esc(e.desc || '') + '" onchange="distExpChange(\'' + ym + '\',' + i + ',\'desc\',this.value)">' + (e.example ? ' <span class="badge badge-draft">example data</span>' : '') + '</td>' +
+        '<td><input class="num" type="number" step="0.01" value="' + (distNum(e.amount) || '') + '" onchange="distExpChange(\'' + ym + '\',' + i + ',\'amount\',this.value)"></td>' +
+        '<td><select onchange="distExpChange(\'' + ym + '\',' + i + ',\'paidBy\',this.value)">' +
+          '<option value="arx"' + ((e.paidBy || 'arx') === 'arx' ? ' selected' : '') + '>ARx</option>' +
+          '<option value="gi"' + (e.paidBy === 'gi' ? ' selected' : '') + '>Girard, Inc.</option>' +
+          '<option value="sei"' + (e.paidBy === 'sei' ? ' selected' : '') + '>Structure Electronics</option>' +
+        '</select></td>' +
+        '<td><button class="btn btn-sm btn-secondary" onclick="distRemoveExpense(\'' + ym + '\',' + i + ')" title="Remove expense">&#10005;</button></td>' +
+      '</tr>').join('');
+      return '<div class="dist-box" style="margin-top:20px"><div class="section-title"><h4 style="margin:0">Job expenses</h4>' +
+          '<button class="btn btn-sm btn-secondary" onclick="distAddExpense(\'' + ym + '\')">Add expense</button></div>' +
+        '<div class="table-scroll"><table class="dist-table dist-items" style="min-width:0">' +
+          '<thead><tr><th>Job number</th><th>Description</th><th class="num">Amount</th><th>Paid by</th><th></th></tr></thead>' +
+          '<tbody>' + (rows || '<tr><td colspan="5" class="dist-muted">No expenses entered</td></tr>') + '</tbody>' +
+          '<tfoot><tr><td colspan="2">Total expenses</td><td class="num">' + distMoney(c.expTotal) + '</td><td colspan="2" class="dist-muted">ARx ' + distMoney(c.expARx) + ' · GI ' + distMoney(c.expGI) + ' · SEI ' + distMoney(c.expSEI) + '</td></tr></tfoot>' +
+        '</table></div>' +
+        '<p class="dist-muted" style="margin-top:8px">Expenses are deducted from income before the split. An expense paid by Girard, Inc. or Structure Electronics is added back to that company as a reimbursement.</p></div>';
+    }
+    function distAddPayment(ym, co) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.payments[co].push({ date: '', amount: 0, note: '' });
+      distSave(); renderDistributions();
+    }
+    function distPayChange(ym, co, i, key, val) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.payments[co][i][key] = key === 'amount' ? distNum(val) : val;
+      if (key === 'date' && val) delete mo.payments[co][i].needsDate;
+      distSave(); renderDistributions();
+    }
+    function distRemovePayment(ym, co, i) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.payments[co].splice(i, 1);
+      distSave(); renderDistributions();
+    }
+    function distAddExpense(ym) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.expenses.push({ job: '', desc: '', amount: 0, paidBy: 'arx' });
+      distSave(); renderDistributions();
+    }
+    function distExpChange(ym, i, key, val) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.expenses[i][key] = key === 'amount' ? distNum(val) : val;
+      distSave(); renderDistributions();
+    }
+    function distRemoveExpense(ym, i) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.expenses.splice(i, 1);
+      distSave(); renderDistributions();
+    }
+    // Ben (Dec 16, 2026): 2604T1/2604T2 on the June, July and August tabs were copy-paste typos.
+    function distApplyRelabels() {
+      const pre = { '2026-06': '2606', '2026-07': '2607', '2026-08': '2608' };
+      distState.months.forEach(m => {
+        if (!pre[m.month]) return;
+        (m.items || []).forEach(it => {
+          if ((it.job === '2604T1' || it.job === '2604T2') && !it.relabelNote) {
+            const old = it.job;
+            it.job = pre[m.month] + old.slice(-2);
+            it.relabelNote = 'relabeled from ' + old + ' (copy-paste typo, per Ben)';
+          }
+        });
+      });
+    }
+    function distYears() {
+      const ys = new Set(distState.months.map(m => m.month.slice(0, 4)));
+      return [...ys].sort();
+    }
+    function distYearChanged() {
+      distYear = $('dist-year').value;
+      distSelected = null;
+      renderDistributions();
+    }
+    function renderDistributions() {
+      distLoad();
+      const years = distYears();
+      if (!distYear || !years.includes(distYear)) distYear = years[years.length - 1] || String(new Date().getFullYear());
+      $('dist-year').innerHTML = years.map(y => '<option value="' + y + '"' + (y === distYear ? ' selected' : '') + '>' + y + '</option>').join('');
+      const list = distState.months.filter(m => m.month.startsWith(distYear)).sort((a, b) => a.month.localeCompare(b.month));
+      const real = list.filter(m => !m.placeholder);
+      const sum = (arr, f) => arr.reduce((s, m) => s + f(distCalc(m)), 0);
+      const ledger = distLedger();
+      const sumL = (arr, k) => arr.reduce((s, m) => s + ledger[m.month][k], 0);
+      const lastReal = real[real.length - 1];
+      const lastAny = list[list.length - 1];
+      const endGI = lastAny ? ledger[lastAny.month].runGI : 0;
+      const endSEI = lastAny ? ledger[lastAny.month].runSEI : 0;
+      $('dist-stats').innerHTML =
+        '<div class="stat-card blue"><div class="stat-label">Income (' + distYear + ')</div><div class="stat-value">' + distMoney(sum(real, c => c.income)) + '</div><div class="stat-sub">' + real.length + ' month' + (real.length !== 1 ? 's' : '') + ' entered</div></div>' +
+        '<div class="stat-card green"><div class="stat-label">Girard, Inc. (Ben)</div><div class="stat-value">' + distMoney(sum(real, c => c.giDist)) + '</div><div class="stat-sub">Paid ' + distMoney(sumL(list, 'giPaid')) + ' · still owed ' + distMoney(endGI) + '</div></div>' +
+        '<div class="stat-card purple"><div class="stat-label">Structure Electronics (Alex)</div><div class="stat-value">' + distMoney(sum(real, c => c.seiDist)) + '</div><div class="stat-sub">Paid ' + distMoney(sumL(list, 'seiPaid')) + ' · still owed ' + distMoney(endSEI) + '</div></div>' +
+        '<div class="stat-card orange"><div class="stat-label">Total distributed</div><div class="stat-value">' + distMoney(sum(real, c => c.total)) + '</div><div class="stat-sub">Both companies combined</div></div>' +
+        '<div class="stat-card teal"><div class="stat-label">Unpaid balance</div><div class="stat-value">' + distMoney(endGI + endSEI) + '</div><div class="stat-sub">GI ' + distMoney(endGI) + ' · SEI ' + distMoney(endSEI) + (lastReal ? ' through ' + esc(distMonthLabel(lastReal.month)) + ', including later payments' : '') + '</div></div>';
+      const rows = list.map(m => {
+        const c = distCalc(m);
+        return '<tr class="dist-month-row' + (distSelected === m.month ? ' is-selected' : '') + '" onclick="distSelect(\'' + m.month + '\')">' +
+          '<td><strong>' + esc(distMonthLabel(m.month)) + '</strong>' + (m.placeholder ? ' <span class="badge badge-draft">placeholder</span>' : '') + '</td>' +
+          '<td class="num">' + distMoney(c.income) + '</td>' +
+          '<td class="num">' + distMoney(c.split) + '</td>' +
+          '<td class="num">' + distMoney(c.salary) + '</td>' +
+          '<td class="num' + (c.giDist < 0 ? ' neg' : '') + '"><strong>' + distMoney(c.giDist) + '</strong></td>' +
+          '<td class="num' + (c.seiDist < 0 ? ' neg' : '') + '"><strong>' + distMoney(c.seiDist) + '</strong></td>' +
+          '<td class="num">' + distMoney(c.total) + '</td>' +
+        '</tr>';
+      }).join('');
+      const t = f => sum(list, f);
+      $('dist-months-wrap').innerHTML = '<table class="dist-table">' +
+        '<thead><tr>' +
+          '<th>Month</th>' +
+          '<th class="num">Income total</th><th class="num">45% each</th><th class="num">Ben\'s salary cost</th>' +
+          '<th class="num">Girard, Inc.</th><th class="num">Structure Electronics</th><th class="num">Total distributed</th>' +
+        '</tr></thead>' +
+        '<tbody>' + (rows || '<tr><td colspan="7"><div class="empty"><h3>No months yet</h3></div></td></tr>') + '</tbody>' +
+        '<tfoot><tr><td>' + distYear + ' total</td>' +
+          '<td class="num">' + distMoney(t(c => c.income)) + '</td><td class="num">' + distMoney(t(c => c.split)) + '</td><td class="num">' + distMoney(t(c => c.salary)) + '</td>' +
+          '<td class="num">' + distMoney(t(c => c.giDist)) + '</td><td class="num">' + distMoney(t(c => c.seiDist)) + '</td><td class="num">' + distMoney(t(c => c.total)) + '</td>' +
+        '</tr></tfoot></table>';
+      const prows = list.map(m => {
+        const c = distCalc(m);
+        const l = ledger[m.month];
+        return '<tr class="dist-month-row' + (distSelected === m.month ? ' is-selected' : '') + '" onclick="distSelect(\'' + m.month + '\')">' +
+          '<td><strong>' + esc(distMonthLabel(m.month)) + '</strong>' + (m.placeholder ? ' <span class="badge badge-draft">placeholder</span>' : '') + '</td>' +
+          '<td class="num">' + distMoney(c.giDist) + '</td>' +
+          '<td class="num">' + distMoney(l.giPaid) + '</td>' +
+          '<td class="num' + (l.giOwed > 0.005 ? ' owed' : '') + '">' + distMoney(l.giOwed) + '</td>' +
+          '<td class="num">' + distMoney(l.runGI) + '</td>' +
+          '<td class="num">' + distMoney(c.seiDist) + '</td>' +
+          '<td class="num">' + distMoney(l.seiPaid) + '</td>' +
+          '<td class="num' + (l.seiOwed > 0.005 ? ' owed' : '') + '">' + distMoney(l.seiOwed) + '</td>' +
+          '<td class="num">' + distMoney(l.runSEI) + '</td>' +
+        '</tr>';
+      }).join('');
+      const sumP = k => list.reduce((s, m) => s + ledger[m.month][k], 0);
+      $('dist-payments-wrap').innerHTML = '<table class="dist-table">' +
+        '<thead><tr><th>Month</th>' +
+          '<th class="num">GI distribution</th><th class="num">GI paid</th><th class="num">GI owed</th><th class="num">GI unpaid balance</th>' +
+          '<th class="num">SEI distribution</th><th class="num">SEI paid</th><th class="num">SEI owed</th><th class="num">SEI unpaid balance</th>' +
+        '</tr></thead><tbody>' + prows + '</tbody>' +
+        '<tfoot><tr><td>' + distYear + ' total</td>' +
+          '<td class="num">' + distMoney(t(c => c.giDist)) + '</td><td class="num">' + distMoney(sumP('giPaid')) + '</td><td class="num">' + distMoney(sumP('giOwed')) + '</td><td class="num">' + distMoney(endGI) + '</td>' +
+          '<td class="num">' + distMoney(t(c => c.seiDist)) + '</td><td class="num">' + distMoney(sumP('seiPaid')) + '</td><td class="num">' + distMoney(sumP('seiOwed')) + '</td><td class="num">' + distMoney(endSEI) + '</td>' +
+        '</tr></tfoot></table>';
+      renderDistDetail();
+    }
+    function distSelect(ym) {
+      distSelected = distSelected === ym ? null : ym;
+      renderDistributions();
+      if (distSelected) $('dist-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function distFind(ym) { return distState.months.find(m => m.month === ym); }
+    function distInput(ym, i, key, it) {
+      const isText = key === 'job' || key === 'location';
+      const v = isText ? esc(it[key] || '') : (distNum(it[key]) || '');
+      return '<input' + (isText ? '' : ' class="num" type="number" step="0.01"') + ' value="' + v + '" onchange="distItemChange(\'' + ym + '\',' + i + ',\'' + key + '\',this.value)">';
+    }
+    function renderDistDetail() {
+      const el = $('dist-detail');
+      const mo = distSelected ? distFind(distSelected) : null;
+      if (!mo) { el.innerHTML = '<p class="dist-muted" style="margin-top:14px">Click a month to see and edit its jobs and calculation.</p>'; return; }
+      const c = distCalc(mo);
+      const ym = mo.month;
+      const ledger = distLedger();
+      const itemRows = (mo.items || []).map((it, i) => '<tr>' +
+          '<td>' + distInput(ym, i, 'job', it) + (it.relabelNote ? '<div class="dist-muted dist-relabel">' + esc(it.relabelNote) + '</div>' : '') + '</td>' +
+          '<td>' + distInput(ym, i, 'location', it) + '</td>' +
+          '<td>' + distInput(ym, i, 'ben', it) + '</td>' +
+          '<td>' + distInput(ym, i, 'gi', it) + '</td>' +
+          '<td>' + distInput(ym, i, 'sei', it) + '</td>' +
+          '<td>' + distInput(ym, i, 'other', it) + '</td>' +
+          '<td>' + distInput(ym, i, 'travel', it) + (it.excludeTravel ? '<div class="dist-muted">not in income</div>' : '') + '</td>' +
+          '<td>' + distInput(ym, i, 'labor', it) + '</td>' +
+          '<td><button class="btn btn-sm btn-secondary" onclick="distRemoveItem(\'' + ym + '\',' + i + ')" title="Remove row">&#10005;</button></td>' +
+        '</tr>').join('');
+      const inv = distInvoiceSuggestion(ym);
+      el.innerHTML =
+        '<div class="card" style="margin-top:20px">' +
+          '<div class="section-title"><span>' + esc(distMonthLabel(ym)) + (mo.placeholder ? ' <span class="badge badge-draft">placeholder</span>' : '') + '</span>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button class="btn btn-sm btn-secondary" onclick="distPullInvoices(\'' + ym + '\')">Pull from invoices</button>' +
+              '<button class="btn btn-sm btn-secondary" onclick="distAddItem(\'' + ym + '\')">Add row</button>' +
+              (mo.placeholder ? '<button class="btn btn-sm btn-primary" onclick="distMarkEntered(\'' + ym + '\')">Mark as entered</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="dist-detail-grid">' +
+            '<div class="table-scroll">' +
+              '<table class="dist-table dist-items" style="min-width:720px">' +
+                '<thead><tr><th>Job number</th><th>Location</th><th class="num">Ben</th><th class="num">GI</th><th class="num">SEI</th><th class="num">Other income</th><th class="num">Travel time</th><th class="num">Labor</th><th></th></tr></thead>' +
+                '<tbody>' + itemRows + '</tbody>' +
+                '<tfoot><tr><td colspan="2">Totals</td><td class="num">' + distMoney(c.ben) + '</td><td class="num">' + distMoney(c.gi) + '</td><td class="num">' + distMoney(c.sei) + '</td><td class="num">' + distMoney(c.other) + '</td><td class="num">' + distMoney(c.travel) + '</td><td class="num">' + distMoney(c.labor) + '</td><td></td></tr></tfoot>' +
+              '</table>' +
+              '<p class="dist-muted" style="margin-top:8px">Ben, GI, and SEI are the reimbursable-expense columns from the spreadsheet.</p>' +
+            '</div>' +
+            '<div>' +
+              '<div class="form-grid" style="margin-bottom:12px">' +
+                '<div class="form-group"><label>Ben\'s salary cost to ARx (month)</label><input type="number" step="0.01" value="' + distNum(mo.salaryCost) + '" onchange="distFieldChange(\'' + ym + '\',\'salaryCost\',this.value)"></div>' +
+                '<div class="form-group"><label>Split % each</label><input type="number" step="0.01" value="' + c.pct + '" onchange="distFieldChange(\'' + ym + '\',\'splitPct\',this.value)"></div>' +
+              '</div>' +
+              '<table class="dist-calc">' +
+                '<tr class="sub"><td>Labor</td><td class="num">' + distMoney(c.labor) + '</td></tr>' +
+                '<tr class="sub"><td>Travel time</td><td class="num">' + distMoney(c.travel) + '</td></tr>' +
+                '<tr class="sub"><td>Other income</td><td class="num">' + distMoney(c.other) + '</td></tr>' +
+                (c.expTotal ? '<tr class="sub"><td>Job income before expenses</td><td class="num">' + distMoney(c.gross) + '</td></tr>' +
+                  '<tr class="sub"><td>minus job expenses</td><td class="num">-' + distMoney(c.expTotal) + '</td></tr>' : '') +
+                '<tr class="total"><td>Income total</td><td class="num">' + distMoney(c.income) + '</td></tr>' +
+                '<tr><td>' + c.pct + '% each</td><td class="num">' + distMoney(c.split) + '</td></tr>' +
+                '<tr><td>Left in ARx (' + distRound(100 - 2 * c.pct) + '%)</td><td class="num">' + distMoney(c.retained) + '</td></tr>' +
+              '</table>' +
+              '<div class="dist-cols" style="margin-top:14px">' +
+                '<div class="dist-box"><h4>Girard, Inc. (Ben)</h4>' +
+                  '<table class="dist-calc">' +
+                    '<tr><td>' + c.pct + '% split</td><td class="num">' + distMoney(c.split) + '</td></tr>' +
+                    '<tr><td>minus Ben\'s salary cost</td><td class="num">-' + distMoney(c.salary) + '</td></tr>' +
+                    '<tr><td>plus Ben\'s expenses</td><td class="num">' + distMoney(c.ben) + '</td></tr>' +
+                    '<tr><td>plus GI expenses</td><td class="num">' + distMoney(c.gi) + '</td></tr>' +
+                    (c.expGI ? '<tr><td>plus expenses paid by GI</td><td class="num">' + distMoney(c.expGI) + '</td></tr>' : '') +
+                  '</table>' +
+                  '<div class="big" style="margin-top:8px">' + distMoney(c.giDist) + '</div></div>' +
+                '<div class="dist-box"><h4>Structure Electronics (Alex)</h4>' +
+                  '<table class="dist-calc">' +
+                    '<tr><td>' + c.pct + '% split</td><td class="num">' + distMoney(c.split) + '</td></tr>' +
+                    '<tr><td>plus SEI expenses</td><td class="num">' + distMoney(c.sei) + '</td></tr>' +
+                    (c.expSEI ? '<tr><td>plus expenses paid by SEI</td><td class="num">' + distMoney(c.expSEI) + '</td></tr>' : '') +
+                  '</table>' +
+                  '<div class="big" style="margin-top:8px">' + distMoney(c.seiDist) + '</div></div>' +
+              '</div>' +
+              (c.excludedTravel ? '<div class="dist-warn">As in the spreadsheet, ' + distMoney(c.excludedTravel) + ' of travel time on this month is left out of the income total. Edit that travel cell to include it.</div>' : '') +
+              '<div class="form-group" style="margin-top:14px"><label>Payment notes (from spreadsheet)</label><textarea rows="3" onchange="distFieldChange(\'' + ym + '\',\'notes\',this.value)">' + esc(mo.notes || '') + '</textarea></div>' +
+              '<div class="form-group" style="margin-top:14px"><label>Jobs counted in this distribution month</label>' +
+                '<select onchange="distFieldChange(\'' + ym + '\',\'jobTiming\',this.value)">' +
+                  '<option value="previous"' + (distTiming(mo) === 'previous' ? ' selected' : '') + '>Previous month\'s jobs (' + esc(distMonthLabel(distShiftMonth(ym, -1))) + ')</option>' +
+                  '<option value="same"' + (distTiming(mo) === 'same' ? ' selected' : '') + '>Same month\'s jobs (' + esc(distMonthLabel(ym)) + ')</option>' +
+                '</select>' +
+                '<span class="dist-muted">Spreadsheet tab: ' + esc(distSheetTimingLabel(mo)) + '</span></div>' +
+              '<p class="dist-muted" style="margin-top:8px">Invoices with a job date in ' + esc(distMonthLabel(inv.source)) + ': ' + inv.count + ' (' + inv.fromJob + ' by job number, ' + inv.fromDate + ' by invoice date). Labor ' + distMoney(inv.labor) + ', travel time ' + distMoney(inv.travel) + ', expenses/parts ' + distMoney(inv.expense) + '.</p>' +
+            '</div>' +
+          '</div>' +
+          distExpensesHTML(mo, c) +
+          '<div class="dist-pay-grid">' + distPaymentsHTML(mo, 'gi', ledger[ym]) + distPaymentsHTML(mo, 'sei', ledger[ym]) + '</div>' +
+          (mo.payFlag ? '<div class="dist-warn">Payment notes to confirm: ' + esc(mo.payFlag) + '</div>' : '') +
+        '</div>';
+    }
+    function distItemChange(ym, i, key, val) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.items[i][key] = (key === 'job' || key === 'location') ? val : distNum(val);
+      if (key === 'travel') delete mo.items[i].excludeTravel;
+      mo.placeholder = false;
+      distSave(); renderDistributions();
+    }
+    function distFieldChange(ym, key, val) {
+      const mo = distFind(ym); if (!mo) return;
+      mo[key] = (key === 'notes' || key === 'jobTiming') ? val : distNum(val);
+      distSave(); renderDistributions();
+    }
+    function distAddItem(ym) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.items.push({ job: '', location: '', ben: 0, gi: 0, sei: 0, other: 0, travel: 0, labor: 0 });
+      distSave(); renderDistributions();
+    }
+    function distRemoveItem(ym, i) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.items.splice(i, 1);
+      distSave(); renderDistributions();
+    }
+    function distMarkEntered(ym) {
+      const mo = distFind(ym); if (!mo) return;
+      mo.placeholder = false; distSave(); renderDistributions();
+    }
+    function distAddNextMonth() {
+      distLoad();
+      const sorted = distState.months.map(m => m.month).sort();
+      let next;
+      if (sorted.length) {
+        const p = sorted[sorted.length - 1].split('-').map(Number);
+        const d = new Date(p[0], p[1], 1);
+        next = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      } else {
+        const d = new Date(); next = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      }
+      const prev = distState.months.find(m => m.month === sorted[sorted.length - 1]);
+      distState.months.push({ month: next, items: [], salaryCost: prev ? prev.salaryCost : 3794.74, splitPct: 45, notes: '', placeholder: false });
+      distYear = next.slice(0, 4); distSelected = next;
+      distSave(); renderDistributions();
+    }
+    // Job date from the job/invoice number: YYMMDD (260727 = Jul 27, 2026) or YYMM (2512T1 = Dec 2025).
+    function distJobMonthFromNumber(num) {
+      const s = String(num || '');
+      let m = s.match(/(?<!\d)(\d{2})(\d{2})(\d{2})(?!\d)/);
+      if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return { ym: '20' + m[1] + '-' + m[2], from: 'job number' };
+      m = s.match(/(?<!\d)(\d{2})(\d{2})(?!\d)/);
+      if (m && +m[2] >= 1 && +m[2] <= 12) return { ym: '20' + m[1] + '-' + m[2], from: 'job number' };
+      return null;
+    }
+    function distInvoiceJobMonth(inv) {
+      const j = distJobMonthFromNumber(inv.number);
+      if (j) return j;
+      const s = toYYMMDD(inv.date);
+      const m = s.match(/^(\d{2})-(\d{2})-\d{2}$/);
+      return m ? { ym: '20' + m[1] + '-' + m[2], from: 'invoice date' } : null;
+    }
+    function distShiftMonth(ym, delta) {
+      const p = ym.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1 + delta, 1);
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    }
+    function distTiming(mo) { return mo && mo.jobTiming === 'same' ? 'same' : 'previous'; }
+    // Which job month feeds this distribution month
+    function distSourceMonth(mo) { return distTiming(mo) === 'same' ? mo.month : distShiftMonth(mo.month, -1); }
+    function distEnsureTiming() {
+      const seedByMonth = {};
+      DIST_SEED.forEach(m => { seedByMonth[m.month] = m; });
+      distState.months.forEach(m => {
+        if (!m.jobTiming) {
+          const s = seedByMonth[m.month];
+          m.jobTiming = s ? s.jobTiming : 'previous';
+          if (s && !m.sheetTiming) m.sheetTiming = s.sheetTiming;
+        }
+      });
+    }
+    function distInvoiceSuggestion(ym) {
+      const out = { count: 0, labor: 0, travel: 0, expense: 0, rows: [], source: '', fromJob: 0, fromDate: 0 };
+      const mo = distFind(ym);
+      const src = mo ? distSourceMonth(mo) : ym;
+      out.source = src;
+      (state.invoices || []).forEach(inv => {
+        if (inv.status === 'draft') return;
+        const jm = distInvoiceJobMonth(inv);
+        if (!jm || jm.ym !== src) return;
+        out.count++;
+        if (jm.from === 'job number') out.fromJob++; else out.fromDate++;
+        const items = inv.items || [];
+        const row = { job: inv.number || '', location: (typeof invoiceSite === 'function' ? invoiceSite(inv) : '') || inv.clientName || '', ben: 0, gi: 0, sei: 0, other: 0, travel: 0, labor: 0 };
+        items.forEach(it => {
+          const amt = itemAmount(it, items);
+          const ty = it.type || '';
+          if (ty === 'travel') { row.travel += amt; out.travel += amt; }
+          else if (['mileage', 'travelexpense', 'parts', 'materials', 'other'].includes(ty)) { out.expense += amt; }
+          else if (isMarkupControlLine(it)) { /* markup control line */ }
+          else { row.labor += amt; out.labor += amt; }
+        });
+        out.rows.push(row);
+      });
+      return out;
+    }
+    function distSheetTimingLabel(mo) {
+      const t = mo.sheetTiming;
+      if (t === 'same') return 'same month\'s jobs';
+      if (t === 'previous') return mo.placeholder ? 'previous month\'s jobs (placeholder tab)' : 'previous month\'s jobs';
+      if (t === 'mixed') return 'mixed months (setting defaults to previous month)';
+      if (t === 'unclear') return 'placeholder tab, job month unclear';
+      return 'not in spreadsheet';
+    }
+    function distPullInvoices(ym) {
+      const mo = distFind(ym); if (!mo) return;
+      const inv = distInvoiceSuggestion(ym);
+      const srcLabel = distMonthLabel(inv.source);
+      if (!inv.count) { toast('No invoices with a job date in ' + srcLabel, 'error'); return; }
+      if (mo.items.length && !confirm('Replace this month\'s rows with ' + inv.count + ' invoice(s) with a job date in ' + srcLabel + '?')) return;
+      mo.items = inv.rows;
+      mo.placeholder = false;
+      distSave(); renderDistributions();
+      toast('Pulled ' + inv.count + ' invoice(s) from ' + srcLabel + '. Expense columns (Ben, GI, SEI) need to be entered by hand.');
+    }
+
     // Boot
     (async function boot() {
       loadState();
@@ -4627,6 +5263,11 @@
         if (_currentPage === 'dashboard') {
           await pullFromSyncFile({ quiet: true, preferFileIfNewer: true });
         }
+        try {
+          const dres = await fetch('/api/data', { cache: 'no-store' });
+          const dbody = await dres.json();
+          await distResolveSync(dres.ok ? dbody.data : null);
+        } catch (e) { console.error('distributions sync', e); }
         updateSyncStatusUI();
         // Do not steal the page if the user already left Dashboard during probe.
         if (_currentPage === 'dashboard') renderDashboard();
@@ -4640,6 +5281,7 @@
       }
       // Chrome/Edge file-handle restore
       await restoreSyncHandle();
+      await distResolveSync(null);
       updateSyncStatusUI();
     })();
   </script>
