@@ -8,12 +8,16 @@ NAS / LAN mode:  python3 server.py --lan
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import socket
 import sys
+import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse, unquote
 
 DEFAULT_HOST = "127.0.0.1"
@@ -27,6 +31,145 @@ HOST = DEFAULT_HOST
 PORT = DEFAULT_PORT
 DATA_FILE = SYNC_FILE
 LAN_MODE = False
+
+# Dated copies of invoiceflow-data.json, written immediately before each replace.
+BACKUP_KEEP = 30
+BACKUP_DIR_NAME = "invoiceflow-backups"
+# Keys that mean the file actually holds app data (not just an empty {} placeholder).
+CONTENT_KEYS = (
+    "clients",
+    "invoices",
+    "estimates",
+    "timeEntries",
+    "business",
+    "distributions",
+    "lineItemTypes",
+)
+DATA_LOCK = threading.Lock()
+
+
+def compute_etag(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def normalize_etag(value: str | None) -> str:
+    if not value:
+        return ""
+    text = str(value).strip()
+    if text.startswith("W/"):
+        text = text[2:].strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1]
+    return text.strip()
+
+
+def is_empty_data(data: Any) -> bool:
+    """True when the file is missing, {}, or has no invoice/client/distribution payload."""
+    if data is None:
+        return True
+    if not isinstance(data, dict):
+        return False
+    if not data:
+        return True
+    for key in CONTENT_KEYS:
+        value = data.get(key)
+        if value in (None, "", [], {}):
+            continue
+        return False
+    return True
+
+
+def backup_dir_for(data_file: Path) -> Path:
+    return data_file.parent / BACKUP_DIR_NAME
+
+
+def prune_backups(backup_dir: Path, keep: int = BACKUP_KEEP) -> list[Path]:
+    """Delete oldest dated backups so at most `keep` files remain. Returns removed paths."""
+    if keep < 0:
+        keep = 0
+    if not backup_dir.is_dir():
+        return []
+    files = [p for p in backup_dir.iterdir() if p.is_file() and p.suffix.lower() == ".json"]
+    files.sort(key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
+    removed: list[Path] = []
+    for extra in files[keep:]:
+        try:
+            extra.unlink()
+            removed.append(extra)
+        except OSError:
+            pass
+    return removed
+
+
+def make_backup(data_file: Path, keep: int = BACKUP_KEEP) -> Path | None:
+    """Copy the current data file to a dated backup, then prune. Skip empty placeholders."""
+    if not data_file.exists() or not data_file.is_file():
+        return None
+    raw = data_file.read_bytes()
+    if not raw.strip():
+        return None
+    try:
+        parsed = json.loads(raw.decode("utf-8-sig")) if raw.strip() else {}
+    except Exception:
+        parsed = {"_unreadable": True}
+    if is_empty_data(parsed) and not (isinstance(parsed, dict) and parsed.get("_unreadable")):
+        return None
+    dest_dir = backup_dir_for(data_file)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    dest = dest_dir / f"{data_file.stem}-{stamp}.json"
+    n = 1
+    while dest.exists():
+        dest = dest_dir / f"{data_file.stem}-{stamp}-{n}.json"
+        n += 1
+        if n > 1000:
+            break
+    dest.write_bytes(raw)
+    prune_backups(dest_dir, keep=keep)
+    return dest
+
+
+def read_data_file(path: Path) -> tuple[Any, str, bytes, bool]:
+    """Return (data, etag, raw_bytes, parse_ok). data is None if the file is missing."""
+    if not path.exists():
+        return None, compute_etag(b""), b"", True
+    raw = path.read_bytes()
+    etag = compute_etag(raw)
+    try:
+        text = raw.decode("utf-8-sig").strip()
+        data: Any = json.loads(text) if text else {}
+        return data, etag, raw, True
+    except Exception:
+        return None, etag, raw, False
+
+
+def extract_if_match(headers, payload: dict) -> str:
+    header = normalize_etag(headers.get("If-Match") if headers else None)
+    if header:
+        return header
+    if isinstance(payload, dict):
+        return normalize_etag(payload.get("expectedEtag") or payload.get("etag"))
+    return ""
+
+
+def extract_put_data(payload: Any) -> dict:
+    """Accept either the data object itself or {data, expectedEtag}."""
+    if not isinstance(payload, dict):
+        raise ValueError("payload must be a JSON object")
+    inner = payload.get("data")
+    wrapped = isinstance(inner, dict) and not any(k in payload for k in CONTENT_KEYS)
+    if wrapped:
+        return inner
+    return payload
+
+
+def write_data_file(path: Path, data: dict) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+    return compute_etag(path.read_bytes())
 
 
 def env_str(name: str, default: str = "") -> str:
@@ -119,14 +262,17 @@ class Handler(SimpleHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, If-Match")
+        self.send_header("Access-Control-Expose-Headers", "ETag")
         self.send_header("Cache-Control", "no-store")
 
-    def _send_json(self, code: int, payload):
+    def _send_json(self, code: int, payload, etag: str | None = None):
         body = json.dumps(payload).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        if etag:
+            self.send_header("ETag", f'"{etag}"')
         self._cors()
         self.end_headers()
         self.wfile.write(body)
@@ -174,16 +320,16 @@ class Handler(SimpleHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
 
         if path == "/api/data":
-            if DATA_FILE.exists():
-                try:
-                    raw = DATA_FILE.read_text(encoding="utf-8-sig")
-                    data = json.loads(raw) if raw.strip() else {}
-                except Exception as e:
-                    self._send_json(500, {"error": str(e)})
-                    return
-                self._send_json(200, {"ok": True, "data": data, "path": str(DATA_FILE)})
-            else:
-                self._send_json(200, {"ok": True, "data": None, "path": str(DATA_FILE)})
+            with DATA_LOCK:
+                data, etag, _raw, parse_ok = read_data_file(DATA_FILE)
+            if DATA_FILE.exists() and not parse_ok:
+                self._send_json(500, {"error": "Could not parse data file", "etag": etag}, etag=etag)
+                return
+            self._send_json(
+                200,
+                {"ok": True, "data": data, "path": str(DATA_FILE), "etag": etag},
+                etag=etag,
+            )
             return
 
         if path == "/api/status":
@@ -222,14 +368,31 @@ class Handler(SimpleHTTPRequestHandler):
         raw = self.rfile.read(length)
         try:
             payload = json.loads(raw.decode("utf-8"))
-            data = payload.get("data", payload)
+            data = extract_put_data(payload)
             if not isinstance(data, dict):
                 raise ValueError("payload must be a JSON object")
-            DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-            tmp = DATA_FILE.with_suffix(DATA_FILE.suffix + ".tmp")
-            tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            os.replace(tmp, DATA_FILE)
-            self._send_json(200, {"ok": True, "path": str(DATA_FILE)})
+            if_match = extract_if_match(self.headers, payload if isinstance(payload, dict) else {})
+            with DATA_LOCK:
+                current, current_etag, _raw, parse_ok = read_data_file(DATA_FILE)
+                # A readable file with real app data cannot be replaced by a stale or untagged save.
+                has_data = parse_ok and not is_empty_data(current)
+                if has_data and if_match != current_etag:
+                    self._send_json(
+                        409,
+                        {
+                            "ok": False,
+                            "conflict": True,
+                            "error": "Data file was updated elsewhere. Reload and try again.",
+                            "data": current,
+                            "etag": current_etag,
+                            "path": str(DATA_FILE),
+                        },
+                        etag=current_etag,
+                    )
+                    return
+                make_backup(DATA_FILE)
+                new_etag = write_data_file(DATA_FILE, data)
+            self._send_json(200, {"ok": True, "path": str(DATA_FILE), "etag": new_etag}, etag=new_etag)
         except Exception as e:
             self._send_json(400, {"ok": False, "error": str(e)})
 
@@ -286,7 +449,7 @@ def main(argv=None):
         else:
             print(f"  Other devices:  http://YOUR-NAS-OR-PC-IP:{PORT}/index.html")
         print("  Keep this on your home/office LAN. Do not port-forward it to the internet.")
-        print("  Use one device at a time; last save wins.")
+        print("  Prefer one device at a time. A stale tab cannot overwrite a newer file.")
     print("  Leave this window open. Press Ctrl+C when finished.")
     print()
     try:

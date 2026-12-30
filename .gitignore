@@ -10,6 +10,7 @@ data.json
 data.json.tmp
 invoiceflow-data.json
 invoiceflow-data.json.tmp
+invoiceflow-backups/
 data/*.json
 data/*.json.tmp
 __pycache__/

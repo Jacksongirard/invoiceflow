@@ -136,6 +136,7 @@ Change these anytime under **Settings**.
 - **Export JSON** (Invoices page or Settings) regularly  
 - Import the JSON on another computer/browser to restore everything  
 - On a NAS, also back up `data/invoiceflow-data.json` (or the Dropbox `app/invoiceflow-data.json`)
+- The server writes a dated copy into `invoiceflow-backups/` before each save (keeps the last 30)
 
 ## Tech
 

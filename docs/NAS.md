@@ -4,7 +4,7 @@ Put InvoiceFlow on your home/office NAS so every phone, tablet, and computer on 
 
 There is **no login**. Keep it on your private network. Do **not** port-forward 8765, and do not put it on QuickConnect / a public URL.
 
-Use **one device at a time**. The last save wins — there is no merge.
+Prefer **one device at a time**. A stale browser tab cannot overwrite a newer data file (the save is rejected and you are asked what to do). Dated backups of `invoiceflow-data.json` are kept next to the file in `invoiceflow-backups/` (last 30 saves).
 
 ---
 

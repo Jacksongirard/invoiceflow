@@ -77,10 +77,78 @@ function Send-Bytes($ctx, [int]$code, [string]$contentType, [byte[]]$bytes) {
   $ctx.Response.OutputStream.Close()
 }
 
-function Send-Json($ctx, [int]$code, $obj) {
+function Send-Json($ctx, [int]$code, $obj, [string]$etag = $null) {
   $json = $obj | ConvertTo-Json -Depth 100 -Compress
   $bytes = [Text.Encoding]::UTF8.GetBytes($json)
-  Send-Bytes $ctx $code 'application/json; charset=utf-8' $bytes
+  $ctx.Response.StatusCode = $code
+  $ctx.Response.ContentType = 'application/json; charset=utf-8'
+  $ctx.Response.Headers['Cache-Control'] = 'no-store'
+  $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'
+  $ctx.Response.Headers['Access-Control-Expose-Headers'] = 'ETag'
+  if ($etag) { $ctx.Response.Headers['ETag'] = '"' + $etag + '"' }
+  $ctx.Response.ContentLength64 = $bytes.Length
+  $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+  $ctx.Response.OutputStream.Close()
+}
+
+function Get-Sha256Hex([byte[]]$bytes) {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try {
+    $hash = $sha.ComputeHash($bytes)
+    return ([BitConverter]::ToString($hash) -replace '-', '').ToLowerInvariant()
+  } finally { $sha.Dispose() }
+}
+
+function Get-FileEtag([string]$path) {
+  if (-not (Test-Path -LiteralPath $path)) { return (Get-Sha256Hex ([byte[]]@())) }
+  $bytes = [IO.File]::ReadAllBytes($path)
+  return Get-Sha256Hex $bytes
+}
+
+function Normalize-Etag([string]$value) {
+  if ([string]::IsNullOrWhiteSpace($value)) { return '' }
+  $text = $value.Trim()
+  if ($text.StartsWith('W/')) { $text = $text.Substring(2).Trim() }
+  if ($text.Length -ge 2 -and $text[0] -eq '"' -and $text[$text.Length - 1] -eq '"') {
+    $text = $text.Substring(1, $text.Length - 2)
+  }
+  return $text.Trim()
+}
+
+function Test-EmptyData($data) {
+  if ($null -eq $data) { return $true }
+  $keys = @('clients', 'invoices', 'estimates', 'timeEntries', 'business', 'distributions', 'lineItemTypes')
+  foreach ($k in $keys) {
+    $v = $data.$k
+    if ($null -eq $v) { continue }
+    if ($v -is [string] -and $v -eq '') { continue }
+    if ($v -is [System.Collections.ICollection] -and $v.Count -eq 0) { continue }
+    return $false
+  }
+  return $true
+}
+
+function Backup-DataFile([string]$path, [int]$keep = 30) {
+  if (-not (Test-Path -LiteralPath $path)) { return }
+  $raw = [IO.File]::ReadAllBytes($path)
+  if ($raw.Length -eq 0) { return }
+  $text = [Text.Encoding]::UTF8.GetString($raw).Trim()
+  if ([string]::IsNullOrWhiteSpace($text) -or $text -eq '{}') { return }
+  $dir = Join-Path (Split-Path -Parent $path) 'invoiceflow-backups'
+  if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  $name = [IO.Path]::GetFileNameWithoutExtension($path) + '-' + $stamp + '.json'
+  $dest = Join-Path $dir $name
+  $n = 1
+  while (Test-Path -LiteralPath $dest) {
+    $dest = Join-Path $dir ([IO.Path]::GetFileNameWithoutExtension($path) + '-' + $stamp + '-' + $n + '.json')
+    $n++
+  }
+  [IO.File]::WriteAllBytes($dest, $raw)
+  $files = @(Get-ChildItem -LiteralPath $dir -File -Filter '*.json' | Sort-Object LastWriteTime, Name -Descending)
+  if ($files.Count -gt $keep) {
+    $files | Select-Object -Skip $keep | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
+  }
 }
 
 function Send-Text($ctx, [int]$code, [string]$text, [string]$contentType) {
@@ -99,7 +167,8 @@ try {
         $ctx.Response.StatusCode = 204
         $ctx.Response.Headers['Access-Control-Allow-Origin'] = '*'
         $ctx.Response.Headers['Access-Control-Allow-Methods'] = 'GET, PUT, OPTIONS'
-        $ctx.Response.Headers['Access-Control-Allow-Headers'] = 'Content-Type'
+        $ctx.Response.Headers['Access-Control-Allow-Headers'] = 'Content-Type, If-Match'
+        $ctx.Response.Headers['Access-Control-Expose-Headers'] = 'ETag'
         $ctx.Response.Close()
         continue
       }
@@ -118,13 +187,14 @@ try {
 
       if ($path -eq '/api/data') {
         if ($req.HttpMethod -eq 'GET') {
+          $etag = Get-FileEtag $DataFile
           if (Test-Path -LiteralPath $DataFile) {
             $raw = Get-Content -LiteralPath $DataFile -Raw -Encoding UTF8
             if ([string]::IsNullOrWhiteSpace($raw)) { $raw = '{}' }
             $data = $raw | ConvertFrom-Json
-            Send-Json $ctx 200 @{ ok = $true; data = $data; path = $DataFile }
+            Send-Json $ctx 200 @{ ok = $true; data = $data; path = $DataFile; etag = $etag } $etag
           } else {
-            Send-Json $ctx 200 @{ ok = $true; data = $null; path = $DataFile }
+            Send-Json $ctx 200 @{ ok = $true; data = $null; path = $DataFile; etag = $etag } $etag
           }
           continue
         }
@@ -134,12 +204,39 @@ try {
           $reader.Close()
           $payload = $body | ConvertFrom-Json
           $toSave = $payload
-          if ($null -ne $payload.data) { $toSave = $payload.data }
+          if ($null -ne $payload.data -and $null -eq $payload.invoices -and $null -eq $payload.clients -and $null -eq $payload.distributions) {
+            $toSave = $payload.data
+          }
+          $ifMatch = Normalize-Etag ([string]$req.Headers['If-Match'])
+          if (-not $ifMatch) { $ifMatch = Normalize-Etag ([string]$payload.expectedEtag) }
+          $currentEtag = Get-FileEtag $DataFile
+          $currentData = $null
+          $hasData = $false
+          if (Test-Path -LiteralPath $DataFile) {
+            $rawNow = Get-Content -LiteralPath $DataFile -Raw -Encoding UTF8
+            if (-not [string]::IsNullOrWhiteSpace($rawNow)) {
+              $currentData = $rawNow | ConvertFrom-Json
+              $hasData = -not (Test-EmptyData $currentData)
+            }
+          }
+          if ($hasData -and $ifMatch -ne $currentEtag) {
+            Send-Json $ctx 409 @{
+              ok = $false
+              conflict = $true
+              error = 'Data file was updated elsewhere. Reload and try again.'
+              data = $currentData
+              etag = $currentEtag
+              path = $DataFile
+            } $currentEtag
+            continue
+          }
+          Backup-DataFile $DataFile
           $jsonOut = $toSave | ConvertTo-Json -Depth 100
           $tmp = "$DataFile.tmp"
           Set-Content -LiteralPath $tmp -Value $jsonOut -Encoding UTF8
           Move-Item -LiteralPath $tmp -Destination $DataFile -Force
-          Send-Json $ctx 200 @{ ok = $true; path = $DataFile }
+          $newEtag = Get-FileEtag $DataFile
+          Send-Json $ctx 200 @{ ok = $true; path = $DataFile; etag = $newEtag } $newEtag
           continue
         }
         Send-Json $ctx 405 @{ ok = $false; error = 'Method not allowed' }
