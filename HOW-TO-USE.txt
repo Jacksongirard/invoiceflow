@@ -5,8 +5,10 @@ DATA
     InvoiceFlow/app/invoiceflow-data.json   (Dropbox / desktop launchers)
     InvoiceFlow/data/invoiceflow-data.json  (Docker / NAS)
 
-  Use only ONE device at a time for editing.
+  Prefer ONE device at a time for editing.
   Wait for cloud/NAS save to finish before switching machines.
+  A stale tab cannot overwrite a newer file. Dated backups:
+    invoiceflow-backups/  (last 30 saves, next to the data file)
 
 ------------------------------------------------------------------------
 NAS (phones, tablets, PCs on the same Wi-Fi)

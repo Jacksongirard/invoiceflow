@@ -1584,6 +1584,7 @@
     const ESTIMATE_TERMS = 'Estimate is valid for 30 days.';
     const THEME_KEY = 'invoiceflow_theme';
     const STORAGE_KEY = 'invoiceflow_data_v3';
+    const SYNC_ETAG_KEY = 'invoiceflow_sync_etag';
     let state = {
       business: {
         name: 'Automated Rx, Inc.',
@@ -1733,6 +1734,9 @@
     // data JSON file without Chrome's file-picker API (needed for Safari / Mac).
     let serverSyncActive = false;
     let serverSyncMeta = null;
+    let lastSyncEtag = '';
+    let lastSyncedFingerprint = '';
+    try { lastSyncEtag = localStorage.getItem(SYNC_ETAG_KEY) || ''; } catch (e) {}
     const IDB_NAME = 'invoiceflow_sync';
     const IDB_STORE = 'handles';
 
@@ -1770,6 +1774,63 @@
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
+    }
+
+    function normalizeEtag(value) {
+      if (value == null) return '';
+      let text = String(value).trim();
+      if (text.indexOf('W/') === 0) text = text.slice(2).trim();
+      if (text.length >= 2 && (text.charAt(0) === '"' || text.charAt(0) === "'") && text.charAt(0) === text.charAt(text.length - 1)) {
+        text = text.slice(1, -1);
+      }
+      return text.trim();
+    }
+    function dataFingerprint(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      const copy = {};
+      Object.keys(obj).filter(k => k !== 'updatedAt').sort().forEach(k => { copy[k] = obj[k]; });
+      try { return JSON.stringify(copy); } catch (e) { return ''; }
+    }
+    function isEmptySyncData(data) {
+      if (!data || typeof data !== 'object') return !data;
+      const keys = ['clients', 'invoices', 'estimates', 'timeEntries', 'business', 'distributions', 'lineItemTypes'];
+      for (let i = 0; i < keys.length; i++) {
+        const v = data[keys[i]];
+        if (v == null || v === '') continue;
+        if (Array.isArray(v) && !v.length) continue;
+        if (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) continue;
+        return false;
+      }
+      return true;
+    }
+    // seed = empty file, write this browser's copy; apply = take the file.
+    // A local copy that only looks newer (timestamp / invoice count) must never
+    // overwrite the file — that is what wiped outside edits.
+    function decideLoadAction(serverData, serverEtag, lastEtag, hasLocalData, localFingerprint, serverFingerprint) {
+      if (isEmptySyncData(serverData)) return hasLocalData ? 'seed' : 'apply';
+      return 'apply';
+    }
+    function decideConflictAction(hadLocalEdits) {
+      return hadLocalEdits ? 'ask' : 'reload';
+    }
+    function etagFromResponse(res, body) {
+      if (body && body.etag) return normalizeEtag(body.etag);
+      try {
+        if (res && res.headers && res.headers.get) return normalizeEtag(res.headers.get('ETag'));
+      } catch (e) {}
+      return '';
+    }
+    function rememberSynced(data, etag) {
+      if (etag) {
+        lastSyncEtag = normalizeEtag(etag);
+        try { localStorage.setItem(SYNC_ETAG_KEY, lastSyncEtag); } catch (e) {}
+      }
+      if (data && typeof data === 'object') lastSyncedFingerprint = dataFingerprint(data);
+    }
+    function refreshAfterSyncLoad() {
+      if (typeof navigate !== 'function' || typeof _currentPage === 'undefined') return;
+      if (_currentPage === 'create') return;
+      try { navigate(_currentPage); } catch (e) {}
     }
 
     function serializeState() {
@@ -1875,7 +1936,7 @@
         const lan = !!(serverSyncMeta && serverSyncMeta.lan);
         if (lan) {
           t.innerHTML = '<span style="color:var(--text)">● Linked (NAS / LAN server)</span> — auto-saves for every device';
-          d.textContent = 'Writing invoiceflow-data.json on the NAS (or LAN host). Open this same address from phones and PCs. Use one device at a time.';
+          d.textContent = 'Writing invoiceflow-data.json on the NAS (or LAN host). Open this same address from phones and PCs. Prefer one device at a time; a stale tab cannot overwrite a newer file.';
         } else {
           t.innerHTML = '<span style="color:var(--text)">● Linked (Dropbox app folder)</span> — auto-saves via Run InvoiceFlow';
           d.textContent = 'Writing invoiceflow-data.json in the InvoiceFlow/app Dropbox folder. No Chrome file-picker needed on Mac/Safari.';
@@ -1990,6 +2051,50 @@
       return linkExistingSyncFile();
     }
 
+    async function handleSyncConflict(body, res, localPending, opts) {
+      if (opts && opts._conflictRetry) {
+        toast('Save blocked — the file changed again. Reloaded the latest copy.', 'error');
+        if (body && body.data) {
+          applyData(body.data, { silent: true });
+          rememberSynced(serializeState(), etagFromResponse(res, body));
+          refreshAfterSyncLoad();
+        }
+        return;
+      }
+      const serverData = body && body.data;
+      const newEtag = etagFromResponse(res, body);
+      if (!serverData || typeof serverData !== 'object') {
+        toast('Save blocked — the file was updated elsewhere, but the latest copy could not be loaded', 'error');
+        return;
+      }
+      const localFp = dataFingerprint(localPending);
+      const serverFp = dataFingerprint(serverData);
+      const hadLocalEdits = lastSyncedFingerprint
+        ? localFp !== lastSyncedFingerprint
+        : !!(localFp && serverFp && localFp !== serverFp);
+      if (decideConflictAction(hadLocalEdits) === 'reload') {
+        applyData(serverData, { silent: true });
+        rememberSynced(serializeState(), newEtag);
+        refreshAfterSyncLoad();
+        toast('Reloaded latest data — the file was updated elsewhere');
+        return;
+      }
+      const loadLatest = confirm(
+        'The data file was updated elsewhere (another tab or a tool that edited the JSON).\n\n' +
+        'OK: Load the latest file. Unsaved changes on this screen will be discarded.\n\n' +
+        'Cancel: Keep this screen and write it to the file. The other changes stay in a dated backup.'
+      );
+      if (loadLatest) {
+        applyData(serverData, { silent: true });
+        rememberSynced(serializeState(), newEtag);
+        refreshAfterSyncLoad();
+        toast('Loaded the latest file');
+        return;
+      }
+      if (newEtag) rememberSynced(localPending, newEtag);
+      await pushToSyncFile({ quiet: false, _conflictRetry: true });
+    }
+
     async function pushToSyncFile(opts) {
       const quiet = opts && opts.quiet;
       try {
@@ -2001,16 +2106,28 @@
             try {
               const cur = await fetch('/api/data', { cache: 'no-store' });
               const cb = await cur.json();
+              const curEtag = etagFromResponse(cur, cb);
+              if (cur.ok && curEtag && lastSyncEtag && curEtag !== lastSyncEtag) {
+                await handleSyncConflict(cb, cur, out, opts);
+                return;
+              }
               if (cur.ok && cb && cb.data && cb.data.distributions) out.distributions = cb.data.distributions;
             } catch (e) {}
           }
+          const headers = { 'Content-Type': 'application/json' };
+          if (lastSyncEtag) headers['If-Match'] = lastSyncEtag;
           const res = await fetch('/api/data', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(out)
+            headers,
+            body: JSON.stringify({ data: out, expectedEtag: lastSyncEtag || '' })
           });
           const body = await res.json().catch(() => ({}));
+          if (res.status === 409 || body.conflict) {
+            await handleSyncConflict(body, res, out, opts);
+            return;
+          }
           if (!res.ok || body.ok === false) throw new Error(body.error || 'Server save failed');
+          rememberSynced(out, etagFromResponse(res, body));
           if (!quiet) toast(serverSyncMeta && serverSyncMeta.lan ? 'Saved to NAS sync file' : 'Saved to Dropbox sync file');
           if (distNeedsSyncPush) setTimeout(() => distPushIfNeeded(), 0);
           updateSyncStatusUI();
@@ -2039,13 +2156,19 @@
       const quiet = opts && opts.quiet;
       try {
         let data = null;
+        let serverEtag = '';
 
         if (serverSyncActive) {
           const res = await fetch('/api/data', { cache: 'no-store' });
           const body = await res.json();
           if (!res.ok) throw new Error(body.error || 'Server load failed');
           data = body.data;
-          if (!data || (typeof data === 'object' && !Object.keys(data).length)) {
+          serverEtag = etagFromResponse(res, body);
+          if (isEmptySyncData(data)) {
+            if (serverEtag) {
+              lastSyncEtag = serverEtag;
+              try { localStorage.setItem(SYNC_ETAG_KEY, lastSyncEtag); } catch (e) {}
+            }
             if (!quiet) toast('Sync file is empty — saving current data into it');
             await pushToSyncFile({ quiet });
             return;
@@ -2084,24 +2207,30 @@
         }
 
         if (opts && opts.preferFileIfNewer) {
-          const fileUpdated = data.updatedAt ? Date.parse(data.updatedAt) : 0;
-          const localRaw = localStorage.getItem(STORAGE_KEY);
-          let localUpdated = 0;
-          try { localUpdated = localRaw ? Date.parse(JSON.parse(localRaw).updatedAt || 0) : 0; } catch (_) {}
-          const fileCount = (data.invoices || []).length;
-          const localCount = state.invoices.length;
-          if (localCount > 0 && localUpdated > fileUpdated && localCount >= fileCount) {
-            await pushToSyncFile({ quiet: true });
-            return;
-          }
-          if (fileCount === 0 && localCount > 0) {
-            await pushToSyncFile({ quiet: true });
+          const prevEtag = lastSyncEtag;
+          const localSnap = serializeState();
+          const action = decideLoadAction(
+            data,
+            serverEtag,
+            prevEtag,
+            !isEmptySyncData(localSnap),
+            dataFingerprint(localSnap),
+            dataFingerprint(data)
+          );
+          if (action === 'seed') {
+            if (serverEtag) {
+              lastSyncEtag = serverEtag;
+              try { localStorage.setItem(SYNC_ETAG_KEY, lastSyncEtag); } catch (e) {}
+            }
+            if (!quiet) toast('Sync file is empty — saving current data into it');
+            await pushToSyncFile({ quiet });
             return;
           }
         } else if (!quiet && !serverSyncActive) {
           if (!confirm('Load sync file and replace data on this computer?')) return;
         }
         applyData(data, { silent: quiet });
+        rememberSynced(serializeState(), serverEtag || lastSyncEtag);
         if (!quiet) navigate('dashboard');
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -4739,15 +4868,28 @@
         const res = await fetch('/api/data', { cache: 'no-store' });
         const body = await res.json();
         const data = body && body.data;
+        const etag = etagFromResponse(res, body);
+        if (etag) {
+          lastSyncEtag = etag;
+          try { localStorage.setItem(SYNC_ETAG_KEY, lastSyncEtag); } catch (e) {}
+        }
         if (!res.ok || !data || typeof data !== 'object' || !Object.keys(data).length) return;
         if (distValid(data.distributions)) { distAdoptSynced(data.distributions); return; }
+        const headers = { 'Content-Type': 'application/json' };
+        if (etag) headers['If-Match'] = etag;
         const put = await fetch('/api/data', {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, distributions: distState })
+          headers,
+          body: JSON.stringify({ data: { ...data, distributions: distState }, expectedEtag: etag || '' })
         });
         const pb = await put.json().catch(() => ({}));
+        if (put.status === 409 || pb.conflict) {
+          if (distValid(pb.data && pb.data.distributions)) distAdoptSynced(pb.data.distributions);
+          if (pb.etag) rememberSynced(pb.data || data, pb.etag);
+          return;
+        }
         if (!put.ok || pb.ok === false) throw new Error(pb.error || 'Server save failed');
+        rememberSynced({ ...data, distributions: distState }, etagFromResponse(put, pb));
         distNeedsSyncPush = false;
         distSyncedSeen = true;
       } catch (e) {

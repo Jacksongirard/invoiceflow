@@ -3,6 +3,7 @@
 # Open http://YOUR-NAS-IP:8765
 #
 # Invoices are stored in ./data/invoiceflow-data.json (easy to back up).
+# Dated copies land in ./data/invoiceflow-backups/ before each save.
 # Do not expose port 8765 to the internet — this app has no login.
 
 services:
